@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UF HD</title>
+<meta name="apple-mobile-web-app-title" content="UF HD">
+<meta name="application-name" content="UF HD">
+<meta name="theme-color" content="#E9E0F7">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<script>
+  /* ====== ผู้ดูแลระบบ: วางลิงก์เว็บแอป Apps Script (ที่ลงท้ายด้วย /exec) ระหว่างเครื่องหมาย ' ' ====== */
+  const APP_URL = 'วางลิงก์เว็บแอปตรงนี้';
+  /* ========================================================================================== */
+
+  const ready = /^https:\/\/script\.google\.com\/.+\/exec/.test(APP_URL);
+  const params = new URLSearchParams(location.search);
+  // เปิดจากไอคอนหน้าจอโฮม → ไปที่แอปทันที
+  if (ready && params.get('go') === '1') location.replace(APP_URL);
+</script>
+<style>
+  :root{--bg:#F5F1FB;--lav-100:#EEE7F8;--lav-200:#DCCFF0;--lav-400:#A994D6;--lav-600:#7B64B3;--plum:#3F3461;--muted:#6E6887;--warn-bg:#FBF0DC;--warn:#9A6A1E}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--plum);font-family:'Mali','Leelawadee UI','Tahoma',sans-serif;line-height:1.6}
+  main{max-width:520px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 20px 40px;text-align:center}
+  .icon{width:120px;height:120px;border-radius:28px;box-shadow:0 8px 0 var(--lav-100),0 10px 24px rgba(63,52,97,.12)}
+  h1{font-size:1.7rem;margin:16px 0 2px}
+  .sub{color:var(--muted);margin:0 0 20px}
+  .admin{display:inline-block;font-size:.85rem;background:#fff;border:1px solid var(--lav-200);border-radius:20px;padding:3px 12px;margin-bottom:22px}
+  .btn{display:block;width:100%;font:inherit;font-weight:600;font-size:1.1rem;border:0;border-radius:14px;padding:14px;cursor:pointer;
+    background:var(--plum);color:#fff;text-decoration:none}
+  .btn.soft{background:var(--lav-100);color:var(--plum);font-size:.95rem;padding:10px;margin-top:10px}
+  .btn:focus-visible{outline:3px solid var(--lav-400);outline-offset:2px}
+  .card{background:#fff;border:1px solid var(--lav-200);border-radius:18px;padding:16px 18px;margin-top:18px;text-align:left}
+  .card h2{font-size:1.05rem;margin:0 0 6px}
+  .card ol{margin:6px 0 0;padding-left:22px}
+  .card li{margin-bottom:6px}
+  .hint{font-size:.85rem;color:var(--muted)}
+  .warn{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:12px 14px;margin-bottom:16px;text-align:left;font-size:.92rem}
+  .toast{min-height:1.4em;font-size:.88rem;color:var(--lav-600);margin-top:6px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="warn" id="notReady" hidden>
+    <b>ผู้ดูแลระบบ:</b> ยังไม่ได้ใส่ลิงก์เว็บแอป ให้แก้ไฟล์ index.html ตรงบรรทัด <code>APP_URL</code> แล้ววางลิงก์ที่ลงท้ายด้วย <code>/exec</code>
+  </div>
+
+  <img class="icon" src="icon-512.png" alt="ไอคอนแอป UF หน้าปัดเครื่องชั่ง">
+  <h1>UF HD</h1>
+  <p class="sub">แผนดึงน้ำ (UF) สำหรับผู้ป่วยวิกฤตที่ฟอกเลือดด้วยเครื่องไตเทียม</p>
+  <div class="admin">ผู้ดูแลระบบ: นางวรัญญู แสงก่ำ</div>
+
+  <a class="btn" id="openBtn" href="#">เปิดแอป</a>
+  <button class="btn soft" id="copyBtn" type="button">คัดลอกลิงก์สำหรับส่งต่อใน LINE</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <section class="card" id="ios">
+    <h2>เพิ่มไอคอนบน iPhone / iPad</h2>
+    <ol>
+      <li>เปิดหน้านี้ใน <b>Safari</b> (ถ้าเปิดจาก LINE ให้แตะ ⋯ แล้วเลือก "เปิดใน Safari")</li>
+      <li>แตะปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรขึ้น)</li>
+      <li>เลือก <b>เพิ่มไปยังหน้าจอโฮม</b></li>
+      <li>ถ้ามีสวิตช์ <b>เปิดเป็นเว็บแอป</b> ให้<b>ปิด</b>ไว้ แล้วแตะ <b>เพิ่ม</b></li>
+    </ol>
+  </section>
+
+  <section class="card" id="android">
+    <h2>เพิ่มไอคอนบน Android</h2>
+    <ol>
+      <li>เปิดหน้านี้ใน <b>Chrome</b> (ถ้าเปิดจาก LINE ให้แตะ ⋮ แล้วเลือก "เปิดในเบราว์เซอร์อื่น")</li>
+      <li>แตะ <b>⋮</b> มุมขวาบน</li>
+      <li>เลือก <b>เพิ่มลงในหน้าจอหลัก</b> แล้วแตะ <b>เพิ่ม</b></li>
+    </ol>
+  </section>
+
+  <p class="hint" style="margin-top:18px">แตะไอคอน UF HD บนหน้าจอโฮมแล้ว แอปจะเปิดขึ้นทันที ครั้งแรกอาจต้องเข้าสู่ระบบ Google</p>
+</main>
+
+<script>
+  const cleanUrl = location.origin + location.pathname;
+  const $ = id => document.getElementById(id);
+
+  if (!ready) $('notReady').hidden = false;
+  $('openBtn').href = ready ? APP_URL : '#';
+  $('openBtn').addEventListener('click', e => {
+    if (!ready) { e.preventDefault(); $('toast').textContent = 'ยังเปิดไม่ได้ ผู้ดูแลระบบต้องใส่ลิงก์เว็บแอปก่อน'; }
+  });
+
+  // แสดงวิธีของระบบที่ใช้อยู่ไว้ก่อน
+  const ua = navigator.userAgent;
+  if (/Android/.test(ua)) $('android').after($('ios'));
+
+  // ให้ไอคอนที่เพิ่มบนหน้าจอโฮมจำลิงก์ที่มี ?go=1 → แตะแล้วเข้าแอปทันที
+  if (ready && !location.search.includes('go=1')) {
+    try { history.replaceState(null, '', cleanUrl + '?go=1'); } catch (e) {}
+  }
+
+  $('copyBtn').addEventListener('click', async () => {
+    const text = 'แอปคำนวณ UF สำหรับผู้ป่วยฟอกเลือด 💜\nเปิดลิงก์นี้แล้วทำตามวิธีเพิ่มไอคอนบนหน้าจอโฮม\n' + cleanUrl;
+    try {
+      await navigator.clipboard.writeText(text);
+      $('toast').textContent = 'คัดลอกแล้ว ไปวางในแชต LINE ได้เลย';
+    } catch (e) {
+      prompt('คัดลอกข้อความนี้ไปวางใน LINE', cleanUrl);
+    }
+  });
+</script>
+</body>
+</html>
