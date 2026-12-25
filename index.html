@@ -3,119 +3,1094 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>UF HD</title>
-<meta name="apple-mobile-web-app-title" content="UF HD">
-<meta name="application-name" content="UF HD">
-<meta name="theme-color" content="#E9E0F7">
+<title>UF HD แผนดึงน้ำ (UF) ผู้ป่วยวิกฤต</title>
 <meta name="description" content="แอปคำนวณ UF สำหรับผู้ป่วยฟอกเลือด แตะลิงก์เพื่อเปิดแอปและเพิ่มไอคอนบนหน้าจอโฮม">
 <meta property="og:title" content="UF HD แอปคำนวณ UF ผู้ป่วยฟอกเลือด">
 <meta property="og:description" content="ผู้ดูแลระบบ นางวรัญญู แสงก่ำ แตะลิงก์เพื่อเปิดแอปและเพิ่มไอคอนบนหน้าจอโฮม">
-<meta property="og:image" content="https://eanglerm.github.io/UF-HD/icon-512.png">  
+<meta property="og:image" content="https://eanglerm.github.io/UF-HD/icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="UF HD">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="application-name" content="UF HD">
+<meta name="theme-color" content="#F5F1FB">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
 <script>
   /* ====== ผู้ดูแลระบบ: วางลิงก์เว็บแอป Apps Script (ที่ลงท้ายด้วย /exec) ระหว่างเครื่องหมาย ' ' ====== */
-  const APP_URL = 'https://script.google.com/macros/s/AKfycbxV4Vi22NVsyy9epplwIIFwlFf-bVc1d33qLELmLJgPTtGbnZDHFTuhhaZNrTGlBUoF/exec';
-  /* ========================================================================================== */
-
-  const ready = /^https:\/\/script\.google\.com\/.+\/exec/.test(APP_URL);
-  const params = new URLSearchParams(location.search);
-  // เปิดจากไอคอนหน้าจอโฮม → ไปที่แอปทันที
-  if (ready && params.get('go') === '1') location.replace(APP_URL);
+  const API_URL = 'วางลิงก์เว็บแอปตรงนี้';
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#F5F1FB;--lav-100:#EEE7F8;--lav-200:#DCCFF0;--lav-400:#A994D6;--lav-600:#7B64B3;--plum:#3F3461;--muted:#6E6887;--warn-bg:#FBF0DC;--warn:#9A6A1E}
+  :root{
+    --bg:#F5F1FB; --surface:#FFFFFF; --lav-50:#FBF9FE; --lav-100:#EEE7F8; --lav-200:#DCCFF0;
+    --lav-400:#A994D6; --lav-600:#7B64B3; --plum:#3F3461; --ink:#2E2840; --muted:#6E6887;
+    --line:#E4DCF1;
+    --ok:#3E8A6D; --ok-bg:#E3F2EB; --warn:#9A6A1E; --warn-bg:#FBF0DC; --risk:#B8435E; --risk-bg:#FBE5EA;
+    --r-lg:18px; --r-md:12px; --r-sm:8px;
+  }
   *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--plum);font-family:'Mali','Leelawadee UI','Tahoma',sans-serif;line-height:1.6}
-  main{max-width:520px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 20px 40px;text-align:center}
-  .icon{width:120px;height:120px;border-radius:28px;box-shadow:0 8px 0 var(--lav-100),0 10px 24px rgba(63,52,97,.12)}
-  h1{font-size:1.7rem;margin:16px 0 2px}
-  .sub{color:var(--muted);margin:0 0 20px}
-  .admin{display:inline-block;font-size:.85rem;background:#fff;border:1px solid var(--lav-200);border-radius:20px;padding:3px 12px;margin-bottom:22px}
-  .btn{display:block;width:100%;font:inherit;font-weight:600;font-size:1.1rem;border:0;border-radius:14px;padding:14px;cursor:pointer;
-    background:var(--plum);color:#fff;text-decoration:none}
-  .btn.soft{background:var(--lav-100);color:var(--plum);font-size:.95rem;padding:10px;margin-top:10px}
-  .btn:focus-visible{outline:3px solid var(--lav-400);outline-offset:2px}
-  .card{background:#fff;border:1px solid var(--lav-200);border-radius:18px;padding:16px 18px;margin-top:18px;text-align:left}
-  .card h2{font-size:1.05rem;margin:0 0 6px}
-  .card ol{margin:6px 0 0;padding-left:22px}
-  .card li{margin-bottom:6px}
-  .hint{font-size:.85rem;color:var(--muted)}
-  .warn{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:12px 14px;margin-bottom:16px;text-align:left;font-size:.92rem}
-  .toast{min-height:1.4em;font-size:.88rem;color:var(--lav-600);margin-top:6px}
-  [hidden]{display:none!important}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:'Mali','Leelawadee UI','Tahoma',sans-serif;font-size:15px;line-height:1.65}
+  input,select,textarea,button{font-family:'Mali','Leelawadee UI','Tahoma',sans-serif}
+  .brand{display:flex;gap:16px;align-items:center}
+  .logo{flex:0 0 auto;width:92px;height:92px;border-radius:26px;background:#fff;border:2px solid var(--lav-200);
+    display:grid;place-items:center;box-shadow:0 6px 0 var(--lav-100)}
+  .logo svg{width:78px;height:78px}
+  .admin{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:4px 12px 4px 6px;border-radius:30px;
+    background:#fff;border:1px solid var(--lav-200);font-size:.88rem;color:var(--plum)}
+  .admin i{width:24px;height:24px;border-radius:50%;background:var(--lav-100);display:grid;place-items:center;font-style:normal;font-size:.85rem}
+  footer.foot{text-align:center;color:var(--muted);font-size:.85rem;margin-top:26px;padding-top:16px;border-top:1px dashed var(--lav-200)}
+  footer.foot b{color:var(--plum);font-weight:600}
+  h1,h2,h3{color:var(--plum);line-height:1.3;margin:0}
+  .wrap{max-width:1240px;margin:0 auto;padding:24px 18px 60px}
+
+  header.top{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+  header.top h1{font-size:1.75rem;font-weight:700}
+  header.top p{margin:4px 0 0;color:var(--muted);max-width:60ch}
+  .disclaimer{background:var(--lav-100);border-left:4px solid var(--lav-400);padding:10px 14px;border-radius:var(--r-sm);
+    font-size:.88rem;color:var(--plum);max-width:420px}
+
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start}
+  @media (max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}}
+  main,aside.result,.brand>div{min-width:0}
+
+  section.step{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px 20px 20px;margin-bottom:16px}
+  .step-head{display:flex;gap:12px;align-items:baseline;margin-bottom:4px}
+  .step-no{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--lav-100);color:var(--lav-600);
+    font-weight:700;display:grid;place-items:center;font-size:.95rem}
+  .step-head h2{font-size:1.12rem;font-weight:600}
+  .step-why{color:var(--muted);font-size:.88rem;margin:0 0 14px 42px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px 14px}
+  .f{display:flex;flex-direction:column;gap:4px;font-size:.88rem;color:var(--muted)}
+  .f span b{color:var(--ink);font-weight:500}
+  input[type=number],input[type=text],input[type=password],input[type=date],input[type=time],select,textarea{
+    font:inherit;color:var(--ink);background:var(--lav-50);border:1px solid var(--lav-200);border-radius:var(--r-sm);
+    padding:8px 10px;width:100%;min-width:0}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--lav-400);outline-offset:1px;background:#fff}
+  .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 14px;margin-top:12px}
+  .chk{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;cursor:pointer;padding:6px 8px;border-radius:var(--r-sm)}
+  .chk:hover{background:var(--lav-50)}
+  .chk input{accent-color:var(--lav-600);width:17px;height:17px;margin-top:3px;flex:0 0 auto}
+  .sub{font-size:.95rem;font-weight:600;color:var(--plum);margin:16px 0 8px}
+  .derived{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;padding:10px 12px;border-radius:var(--r-md);
+    background:var(--lav-50);border:1px dashed var(--lav-200);font-size:.9rem}
+  .derived b{color:var(--plum)}
+
+  /* Result panel */
+  aside.result{position:sticky;top:14px}
+  @media (max-width:980px){aside.result{position:static}}
+  .panel{background:var(--plum);color:#F3EEFC;border-radius:var(--r-lg);padding:20px 20px 18px}
+  .panel h2{color:#fff;font-size:1rem;font-weight:500;opacity:.9}
+  .uf-big{font-size:3.4rem;font-weight:700;line-height:1;margin:10px 0 2px;letter-spacing:-.01em;color:#fff}
+  .uf-big small{font-size:1.1rem;font-weight:500;opacity:.8;margin-left:4px}
+  .uf-sub{display:flex;gap:18px;margin:10px 0 14px}
+  .uf-sub div{font-size:.85rem;opacity:.85}
+  .uf-sub strong{display:block;font-size:1.25rem;color:#fff;opacity:1}
+  .meter{height:10px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden}
+  .meter i{display:block;height:100%;width:0;background:#CDBDF0;border-radius:6px;transition:width .35s ease}
+  .meter-cap{display:flex;justify-content:space-between;font-size:.78rem;opacity:.75;margin-top:4px}
+  .badges{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+  .badge{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:var(--r-sm);
+    background:rgba(255,255,255,.1);font-size:.88rem}
+  .badge b{color:#fff}
+  .pill{display:inline-block;padding:1px 10px;border-radius:20px;font-size:.82rem;font-weight:600}
+  .pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.warn{background:var(--warn-bg);color:var(--warn)}
+  .pill.risk{background:var(--risk-bg);color:var(--risk)} .pill.neutral{background:var(--lav-100);color:var(--plum)}
+  .alerts{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+  .alert{background:var(--risk-bg);color:var(--risk);border-radius:var(--r-sm);padding:9px 11px;font-size:.88rem}
+  .alert.warn{background:var(--warn-bg);color:var(--warn)}
+  .alert.info{background:var(--lav-100);color:var(--plum)}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  button{font:inherit;border:0;border-radius:var(--r-sm);padding:9px 14px;cursor:pointer;font-weight:500}
+  button:focus-visible{outline:3px solid var(--lav-400);outline-offset:2px}
+  .btn-primary{background:#CDBDF0;color:var(--plum)} .btn-primary:hover{background:#DCCFF7}
+  .btn-ghost{background:transparent;color:#EDE6FB;border:1px solid rgba(255,255,255,.35)}
+  .btn-soft{background:var(--lav-100);color:var(--plum)} .btn-soft:hover{background:var(--lav-200)}
+  .toast{font-size:.85rem;margin-top:8px;min-height:1.2em}
+  .why{margin-top:10px;font-size:.85rem;opacity:.85}
+
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+  th{color:var(--muted);font-weight:500;background:var(--lav-50)}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .tbl{overflow-x:auto}
+  tr.bad td{background:var(--risk-bg)} tr.caution td{background:var(--warn-bg)}
+  .mon input{padding:6px 7px}
+  ul.recs{margin:6px 0 0;padding-left:20px} ul.recs li{margin-bottom:6px}
+  .stopbox{margin-top:14px;padding:12px 14px;border:1px solid var(--risk-bg);background:#FFF8FA;border-radius:var(--r-md);font-size:.9rem}
+  .stopbox h3{font-size:.98rem;color:var(--risk);margin-bottom:6px}
+  .hint{font-size:.8rem;color:var(--muted)}
+
+  @media print{
+    body{background:#fff;font-size:12px}
+    .no-print,.actions,button{display:none!important}
+    .layout{grid-template-columns:1fr}
+    aside.result{position:static}
+    .panel{background:#fff;color:var(--ink);border:1px solid var(--plum)}
+    .panel h2,.uf-big,.uf-sub strong,.badge b{color:var(--plum)}
+    .badge{background:var(--lav-50)}
+    section.step{break-inside:avoid}
+  }
+  @media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+
+  /* สถานะการเชื่อมต่อ / ข้อมูลในเครื่อง */
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+  .meta-row .admin{margin-top:0}
+  .net{display:inline-flex;align-items:center;gap:7px;padding:4px 12px;border-radius:30px;font-size:.85rem;
+    background:#fff;border:1px solid var(--lav-200);color:var(--plum)}
+  .net::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--ok)}
+  .net.off::before{background:var(--risk)} .net.wait::before{background:#D9A441}
+  .net button{padding:2px 10px;font-size:.8rem;background:var(--lav-100);color:var(--plum);border-radius:20px}
+  .draft{display:none;gap:12px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--lav-200);
+    border-left:4px solid var(--lav-600);border-radius:var(--r-md);padding:12px 14px;margin-bottom:16px}
+  .draft.show{display:flex}
+  .draft p{margin:0;flex:1 1 260px;color:var(--plum)}
+  tr.saved td{background:var(--lav-50)}
+  tr.saved input{background:transparent;border-color:transparent;color:var(--muted)}
+  .tag{display:inline-block;padding:0 8px;border-radius:12px;font-size:.78rem;font-weight:600}
+  .tag.pending{background:var(--warn-bg);color:var(--warn)} .tag.synced{background:var(--ok-bg);color:var(--ok)}
+  details.howto{margin:14px auto 0;max-width:560px;text-align:left;background:#fff;border:1px solid var(--line);
+    border-radius:var(--r-md);padding:10px 14px}
+  details.howto summary{cursor:pointer;color:var(--plum);font-weight:600}
+  details.howto ol{margin:8px 0 4px;padding-left:20px}
+
+  /* มือถือ */
+  @media (max-width:980px){
+    header.top h1{font-size:1.35rem}
+    .logo{width:72px;height:72px;border-radius:20px}
+    .logo svg{width:60px;height:60px}
+    .step-why{margin-left:0}
+  }
+  @media print{.draft,.net,details.howto{display:none!important}}
+
+  /* หน้าใส่ PIN */
+  .wrap{padding-top:calc(24px + env(safe-area-inset-top));padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+  .gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:20px;overflow:auto}
+  .gate[hidden]{display:none}
+  .gate-card{width:100%;max-width:380px;background:#fff;border:1px solid var(--lav-200);border-radius:22px;padding:24px 22px;text-align:center}
+  .gate-card img{width:96px;height:96px;border-radius:24px;box-shadow:0 6px 0 var(--lav-100)}
+  .gate-card h2{font-size:1.3rem;margin:14px 0 4px}
+  .gate-card form{display:flex;flex-direction:column;gap:12px;text-align:left;margin-top:16px}
+  .btn-gate{background:var(--plum);color:#fff;font-size:1.05rem;padding:12px;border-radius:12px;margin-top:4px}
+  .gate-msg{min-height:1.4em;color:var(--risk);font-size:.9rem;margin-top:8px}
+  .who{font-size:.85rem;color:var(--muted);margin-top:10px}
 </style>
 </head>
 <body>
-<main>
-  <div class="warn" id="notReady" hidden>
-    <b>ผู้ดูแลระบบ:</b> ยังไม่ได้ใส่ลิงก์เว็บแอป ให้แก้ไฟล์ index.html ตรงบรรทัด <code>APP_URL</code> แล้ววางลิงก์ที่ลงท้ายด้วย <code>/exec</code>
+<div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gate-card">
+    <img src="icon-512.png" alt="">
+    <h2 id="gateTitle">เข้าใช้งาน UF HD</h2>
+    <p class="hint" style="margin:0">ใส่ครั้งเดียวต่อเครื่อง ระบบจะจำไว้ให้</p>
+    <form onsubmit="submitGate(event)">
+      <label class="f"><span><b>ชื่อผู้ใช้งาน</b> (บันทึกเป็นผู้บันทึกใน Sheet)</span><input type="text" id="gateName" autocomplete="name" required></label>
+      <label class="f"><span><b>PIN ของหน่วยงาน</b></span><input type="password" id="gatePin" inputmode="numeric" autocomplete="off" required></label>
+      <button class="btn-gate" type="submit" id="gateBtn">เข้าใช้งาน</button>
+    </form>
+    <div class="gate-msg" id="gateMsg" role="alert"></div>
+    <p class="hint" style="margin-bottom:0">ผู้ดูแลระบบ: นางวรัญญู แสงก่ำ</p>
   </div>
+</div>
+<div class="wrap">
 
-  <img class="icon" src="icon-512.png" alt="ไอคอนแอป UF หน้าปัดเครื่องชั่ง">
-  <h1>UF HD</h1>
-  <p class="sub">แผนดึงน้ำ (UF) สำหรับผู้ป่วยวิกฤตที่ฟอกเลือดด้วยเครื่องไตเทียม</p>
-  <div class="admin">ผู้ดูแลระบบ: นางวรัญญู แสงก่ำ</div>
+<header class="top">
+  <div class="brand">
+    <div class="logo" role="img" aria-label="โลโก้คนยืนชั่งน้ำหนัก">
+      <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <!-- เงา -->
+        <ellipse cx="60" cy="110" rx="40" ry="5" fill="#EEE7F8"/>
+        <!-- เครื่องชั่ง -->
+        <rect x="22" y="88" width="76" height="18" rx="8" fill="#A994D6"/>
+        <rect x="22" y="88" width="76" height="6" rx="3" fill="#BBA8E3"/>
+        <rect x="46" y="95" width="28" height="8" rx="3" fill="#FBF9FE"/>
+        <text x="60" y="102" text-anchor="middle" font-size="6.5" font-family="Mali, sans-serif" font-weight="700" fill="#7B64B3">kg</text>
+        <!-- ขา -->
+        <rect x="48" y="70" width="9" height="19" rx="4" fill="#7B64B3"/>
+        <rect x="63" y="70" width="9" height="19" rx="4" fill="#7B64B3"/>
+        <ellipse cx="51" cy="89" rx="7" ry="3" fill="#4B3F72"/>
+        <ellipse cx="69" cy="89" rx="7" ry="3" fill="#4B3F72"/>
+        <!-- ลำตัว -->
+        <path d="M40 72 Q40 46 60 46 Q80 46 80 72 Z" fill="#CDBDF0"/>
+        <path d="M53 47 L60 56 L67 47" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- แขน -->
+        <path d="M42 54 Q30 60 33 70" fill="none" stroke="#CDBDF0" stroke-width="7" stroke-linecap="round"/>
+        <path d="M78 54 Q90 60 87 70" fill="none" stroke="#CDBDF0" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="33" cy="71" r="4" fill="#F6D9C8"/>
+        <circle cx="87" cy="71" r="4" fill="#F6D9C8"/>
+        <!-- หัว -->
+        <circle cx="60" cy="30" r="16" fill="#F6D9C8"/>
+        <path d="M44 29 Q44 12 60 12 Q76 12 76 29 Q70 20 60 21 Q50 20 44 29 Z" fill="#4B3F72"/>
+        <circle cx="54" cy="31" r="2" fill="#3F3461"/>
+        <circle cx="66" cy="31" r="2" fill="#3F3461"/>
+        <circle cx="50" cy="36" r="3" fill="#F4B6C8" opacity=".7"/>
+        <circle cx="70" cy="36" r="3" fill="#F4B6C8" opacity=".7"/>
+        <path d="M56 37 Q60 41 64 37" fill="none" stroke="#3F3461" stroke-width="1.8" stroke-linecap="round"/>
+        <!-- หัวใจ -->
+        <path d="M96 22 C96 18 101 17 102 21 C103 17 108 18 108 22 C108 26 102 30 102 30 C102 30 96 26 96 22 Z" fill="#E7A6C0"/>
+      </svg>
+    </div>
+    <div>
+      <h1>แผนดึงน้ำ (UF) สำหรับผู้ป่วยวิกฤตที่ชั่งน้ำหนักไม่ได้</h1>
+      <p>ประเมินจากสมดุลน้ำ อาการทางคลินิก และความเสี่ยงความดันต่ำระหว่างฟอก แล้วจำกัดอัตราดึงน้ำตามน้ำหนักที่ปลอดภัยที่สุด</p>
+      <div class="meta-row">
+        <div class="admin"><i>👩‍⚕️</i>ผู้ดูแลระบบ: นางวรัญญู แสงก่ำ</div>
+        <div class="net" id="netChip" role="status" aria-live="polite"><span id="netText">กำลังตรวจสอบ…</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="disclaimer">เครื่องมือนี้ช่วยตัดสินใจเท่านั้น เกณฑ์ทุกค่าปรับได้ใน <b>CFG</b> ของโค้ด ต้องตรวจสอบกับแนวทางของหน่วยไตเทียมและยืนยันโดยแพทย์ผู้รักษาทุกครั้ง</div>
+</header>
 
-  <a class="btn" id="openBtn" href="#">เปิดแอป</a>
-  <button class="btn soft" id="copyBtn" type="button">คัดลอกลิงก์สำหรับส่งต่อใน LINE</button>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="draft" id="draftBar" role="region" aria-label="ข้อมูลที่กรอกค้างไว้">
+  <p id="draftText"></p>
+  <button class="btn-soft" onclick="restoreDraft()">กู้คืนข้อมูล</button>
+  <button class="btn-soft" onclick="discardDraft()">เริ่มใหม่</button>
+</div>
 
-  <section class="card" id="ios">
-    <h2>เพิ่มไอคอนบน iPhone / iPad</h2>
-    <ol>
-      <li>เปิดหน้านี้ใน <b>Safari</b> (ถ้าเปิดจาก LINE ให้แตะ ⋯ แล้วเลือก "เปิดใน Safari")</li>
-      <li>แตะปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรขึ้น)</li>
-      <li>เลือก <b>เพิ่มไปยังหน้าจอโฮม</b></li>
-      <li>ถ้ามีสวิตช์ <b>เปิดเป็นเว็บแอป</b> ให้<b>ปิด</b>ไว้ แล้วแตะ <b>เพิ่ม</b></li>
-    </ol>
+<div class="layout">
+<main>
+
+  <!-- 1 ข้อมูลผู้ป่วย -->
+  <section class="step">
+    <div class="step-head"><div class="step-no">1</div><h2>ข้อมูลผู้ป่วยและการฟอก</h2></div>
+    <p class="step-why">อายุและเพศใช้ประมาณส่วนสูงและน้ำหนักในอุดมคติ ระยะเวลาฟอกใช้คำนวณอัตราดึงน้ำต่อชั่วโมง</p>
+    <div class="grid">
+      <label class="f"><span><b>HN</b></span><input type="text" id="hn"></label>
+      <label class="f"><span>ชื่อ/ชื่อย่อ</span><input type="text" id="pname"></label>
+      <label class="f"><span>เตียง/หอผู้ป่วย</span><input type="text" id="bed"></label>
+      <label class="f"><span>วันที่ฟอก</span><input type="date" id="hdDate"></label>
+      <label class="f"><span><b>อายุ (ปี)</b></span><input type="number" id="age" min="0" inputmode="decimal"></label>
+      <label class="f"><span><b>เพศ</b></span>
+        <select id="sex"><option value="M">ชาย</option><option value="F">หญิง</option></select></label>
+      <label class="f"><span><b>รูปแบบการฟอก</b></span>
+        <select id="modality">
+          <option value="IHD">IHD (ฟอกเลือดมาตรฐาน)</option>
+          <option value="SLED">SLED / PIRRT (ฟอกช้าต่อเนื่อง)</option>
+        </select></label>
+      <label class="f"><span><b>ระยะเวลาฟอก (ชม.)</b></span><input type="number" id="duration" value="4" min="1" step="0.5"></label>
+      <label class="f"><span>ชั่วโมงนับจากฟอกครั้งก่อน</span><input type="number" id="hoursSince" value="48" min="0"></label>
+    </div>
   </section>
 
-  <section class="card" id="android">
-    <h2>เพิ่มไอคอนบน Android</h2>
-    <ol>
-      <li>เปิดหน้านี้ใน <b>Chrome</b> (ถ้าเปิดจาก LINE ให้แตะ ⋮ แล้วเลือก "เปิดในเบราว์เซอร์อื่น")</li>
-      <li>แตะ <b>⋮</b> มุมขวาบน</li>
-      <li>เลือก <b>เพิ่มลงในหน้าจอหลัก</b> แล้วแตะ <b>เพิ่ม</b></li>
-    </ol>
+  <!-- 2 น้ำหนัก -->
+  <section class="step">
+    <div class="step-head"><div class="step-no">2</div><h2>น้ำหนักอ้างอิง (เมื่อชั่งไม่ได้)</h2></div>
+    <p class="step-why">ระบบจะเลือกค่าที่ต่ำกว่าระหว่างน้ำหนักอ้างอิงกับน้ำหนักในอุดมคติ (IBW) เพื่อไม่ให้อัตราดึงน้ำต่อกิโลกรัมสูงเกินจริงในผู้ป่วยที่บวมหรืออ้วน</p>
+    <div class="grid">
+      <label class="f"><span>น้ำหนักอ้างอิงล่าสุด (กก.)</span><input type="number" id="refWeight" step="0.1"></label>
+      <label class="f"><span>ที่มาของน้ำหนัก</span>
+        <select id="refWeightSrc">
+          <option>Dry weight ล่าสุดก่อนป่วยหนัก</option>
+          <option>น้ำหนักแรกรับ</option>
+          <option>ชั่งด้วยเตียงชั่งน้ำหนัก</option>
+          <option>ข้อมูลจากญาติ/ประมาณ</option>
+        </select></label>
+      <label class="f"><span>ส่วนสูงที่วัดได้ (ซม.)</span><input type="number" id="height" step="0.5"></label>
+      <label class="f"><span>ความยาวเข่า – knee height (ซม.)</span><input type="number" id="kneeHeight" step="0.1"></label>
+    </div>
+    <p class="hint">วัด knee height ในท่านอนหงาย งอเข่าและข้อเท้า 90° จากฝ่าเท้าถึงผิวด้านหน้าของต้นขาเหนือกระดูกสะบ้า ใช้เมื่อวัดส่วนสูงโดยตรงไม่ได้</p>
+    <div class="derived" id="wtDerived">กรอกน้ำหนักอ้างอิง หรือส่วนสูง/ความยาวเข่า อย่างน้อยหนึ่งค่า</div>
   </section>
 
-  <p class="hint" style="margin-top:18px">แตะไอคอน UF HD บนหน้าจอโฮมแล้ว แอปจะเปิดขึ้นทันที ครั้งแรกอาจต้องเข้าสู่ระบบ Google</p>
+  <!-- 3 สมดุลน้ำ -->
+  <section class="step">
+    <div class="step-head"><div class="step-no">3</div><h2>สมดุลน้ำเข้า–ออก ตั้งแต่ฟอกครั้งก่อน</h2></div>
+    <p class="step-why">ใช้แทนน้ำหนักที่เพิ่มขึ้นระหว่างรอบฟอก รวมสารน้ำทุกช่องทาง รวมถึงน้ำที่ใช้ผสมยาและ flush สาย</p>
+    <div class="sub">น้ำเข้า (มล.)</div>
+    <div class="grid">
+      <label class="f"><span>สารน้ำทางหลอดเลือด</span><input type="number" id="inIv" class="io-in"></label>
+      <label class="f"><span>ยาหยด/ยาฉีด (น้ำผสมยา)</span><input type="number" id="inDrug" class="io-in"></label>
+      <label class="f"><span>อาหารทางสาย/น้ำตาม</span><input type="number" id="inFeed" class="io-in"></label>
+      <label class="f"><span>เลือด/ส่วนประกอบเลือด/อัลบูมิน</span><input type="number" id="inBlood" class="io-in"></label>
+      <label class="f"><span>อื่น ๆ</span><input type="number" id="inOther" class="io-in"></label>
+    </div>
+    <div class="sub">น้ำออก (มล.)</div>
+    <div class="grid">
+      <label class="f"><span>ปัสสาวะ</span><input type="number" id="outUrine" class="io-out"></label>
+      <label class="f"><span>ท่อระบาย/แผล</span><input type="number" id="outDrain" class="io-out"></label>
+      <label class="f"><span>สาย NG/อาเจียน</span><input type="number" id="outNg" class="io-out"></label>
+      <label class="f"><span>อุจจาระ/ถ่ายเหลว</span><input type="number" id="outStool" class="io-out"></label>
+      <label class="f"><span>อื่น ๆ</span><input type="number" id="outOther" class="io-out"></label>
+    </div>
+    <div class="sub">การสูญเสียที่มองไม่เห็นและน้ำเกินสะสม</div>
+    <div class="grid">
+      <label class="f"><span>ไข้สูงสุด (°C)</span><input type="number" id="tmax" step="0.1" value="37"></label>
+      <label class="f"><span>Insensible loss กำหนดเอง (มล.)</span><input type="number" id="insOverride" placeholder="ว่าง = คำนวณอัตโนมัติ"></label>
+      <label class="f"><span>สมดุลน้ำสะสมตั้งแต่แรกรับ (มล.)</span><input type="number" id="cumBalance"></label>
+    </div>
+    <div class="derived" id="ioDerived"></div>
+  </section>
+
+  <!-- 4 ภาวะน้ำ -->
+  <section class="step">
+    <div class="step-head"><div class="step-no">4</div><h2>ประเมินภาวะน้ำเกินทางคลินิก</h2></div>
+    <p class="step-why">ยืนยันว่ามีน้ำเกินจริงก่อนดึงน้ำ ถ้าผู้ป่วยยังตอบสนองต่อสารน้ำ (PLR บวก หรือ IVC แปรผันมาก) ระบบจะไม่แนะนำให้ดึงน้ำ</p>
+    <div class="grid">
+      <label class="f"><span>อาการบวม</span>
+        <select id="edema"><option value="0">ไม่บวม</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+ / บวมทั้งตัว</option></select></label>
+      <label class="f"><span>Lung ultrasound B-lines</span>
+        <select id="blines"><option value="na">ไม่ได้ตรวจ</option><option value="0">ไม่พบ/เล็กน้อย</option><option value="1">บางตำแหน่ง</option><option value="2">กระจายทั้งสองข้าง</option></select></label>
+      <label class="f"><span>FiO₂ (%)</span><input type="number" id="fio2" value="40"></label>
+      <label class="f"><span>PEEP (cmH₂O)</span><input type="number" id="peep" value="5"></label>
+      <label class="f"><span>SpO₂ (%)</span><input type="number" id="spo2"></label>
+      <label class="f"><span>CVP (mmHg) ถ้ามี</span><input type="number" id="cvp"></label>
+      <label class="f"><span>IVC distensibility index (%)</span><input type="number" id="ivcDi" placeholder="ผู้ป่วยใช้เครื่องช่วยหายใจ"></label>
+      <label class="f"><span>Passive leg raise (PLR)</span>
+        <select id="plr"><option value="na">ไม่ได้ทำ</option><option value="neg">ไม่ตอบสนอง</option><option value="pos">ตอบสนอง (CO/PP เพิ่ม ≥10%)</option></select></label>
+    </div>
+    <div class="checks">
+      <label class="chk"><input type="checkbox" id="crackles">ฟังปอดมี crepitation</label>
+      <label class="chk"><input type="checkbox" id="cxr">ภาพรังสีทรวงอกมีน้ำเกิน/น้ำในเยื่อหุ้มปอด</label>
+    </div>
+    <div class="derived" id="ovDerived"></div>
+  </section>
+
+  <!-- 5 ความเสี่ยง -->
+  <section class="step">
+    <div class="step-head"><div class="step-no">5</div><h2>ระบบไหลเวียนและโรคร่วม</h2></div>
+    <p class="step-why">ใช้คำนวณคะแนนเสี่ยงความดันโลหิตต่ำระหว่างฟอก (IDH) เพื่อกำหนดเพดานอัตราดึงน้ำ</p>
+    <div class="grid">
+      <label class="f"><span><b>SBP ก่อนฟอก</b></span><input type="number" id="sbp"></label>
+      <label class="f"><span><b>DBP ก่อนฟอก</b></span><input type="number" id="dbp"></label>
+      <label class="f"><span>ชีพจร (ครั้ง/นาที)</span><input type="number" id="hr"></label>
+      <label class="f"><span>จังหวะหัวใจ</span>
+        <select id="rhythm"><option value="sinus">Sinus</option><option value="af">AF คุมอัตราได้</option><option value="new">หัวใจเต้นผิดจังหวะใหม่/คุมไม่ได้</option></select></label>
+      <label class="f"><span>Norepinephrine (mcg/kg/min)</span><input type="number" id="ne" value="0" step="0.01" min="0"></label>
+      <label class="f"><span>Lactate (mmol/L)</span><input type="number" id="lactate" step="0.1"></label>
+      <label class="f"><span>Albumin (g/dL)</span><input type="number" id="albumin" step="0.1"></label>
+      <label class="f"><span>Hb (g/dL)</span><input type="number" id="hb" step="0.1"></label>
+      <label class="f"><span>K⁺ (mmol/L)</span><input type="number" id="k" step="0.1"></label>
+    </div>
+    <div class="checks">
+      <label class="chk"><input type="checkbox" id="otherPressor">ใช้ยากระตุ้นความดันตัวอื่นร่วม</label>
+      <label class="chk"><input type="checkbox" id="inotrope">ใช้ยาเพิ่มการบีบตัวหัวใจ</label>
+      <label class="chk"><input type="checkbox" id="vent" checked>ใส่ท่อช่วยหายใจ/เครื่องช่วยหายใจ</label>
+      <label class="chk"><input type="checkbox" id="sepsis">ติดเชื้อในกระแสเลือด/sepsis</label>
+      <label class="chk"><input type="checkbox" id="hf">หัวใจล้มเหลว หรือ EF &lt; 40%</label>
+      <label class="chk"><input type="checkbox" id="cad">โรคหลอดเลือดหัวใจ</label>
+      <label class="chk"><input type="checkbox" id="dm">เบาหวาน</label>
+      <label class="chk"><input type="checkbox" id="cirrhosis">ตับแข็ง</label>
+      <label class="chk"><input type="checkbox" id="priorIdh">เคยความดันต่ำระหว่างฟอก</label>
+      <label class="chk"><input type="checkbox" id="firstHd">ฟอกครั้งแรก/BUN สูงมาก</label>
+      <label class="chk"><input type="checkbox" id="bleed">เสี่ยงเลือดออก</label>
+    </div>
+    <div class="derived" id="hdDerived"></div>
+  </section>
+
+  <!-- 6 น้ำเข้าระหว่างฟอก -->
+  <section class="step">
+    <div class="step-head"><div class="step-no">6</div><h2>น้ำที่จะได้รับระหว่างฟอก</h2></div>
+    <p class="step-why">ต้องดึงออกเพิ่มจากส่วนที่เกิน เพื่อไม่ให้สมดุลน้ำเป็นบวกหลังฟอก</p>
+    <div class="grid">
+      <label class="f"><span>NSS rinse back / prime (มล.)</span><input type="number" id="hdRinse" value="250" class="io-hd"></label>
+      <label class="f"><span>ยา/ยาปฏิชีวนะระหว่างฟอก (มล.)</span><input type="number" id="hdDrug" class="io-hd"></label>
+      <label class="f"><span>อาหารทางสายระหว่างฟอก (มล.)</span><input type="number" id="hdFeed" class="io-hd"></label>
+      <label class="f"><span>เลือด/อัลบูมินที่วางแผนให้ (มล.)</span><input type="number" id="hdBlood" class="io-hd"></label>
+      <label class="f"><span>เป้าหมายดึงเพิ่มตามแพทย์สั่ง (มล.)</span><input type="number" id="docExtra"></label>
+      <label class="f"><span>รูปแบบอัตรา UF</span>
+        <select id="profile"><option value="flat">คงที่ตลอดการฟอก</option><option value="slow">เริ่มช้าในชั่วโมงแรก</option></select></label>
+    </div>
+  </section>
+
+  <!-- 7 แผน -->
+  <section class="step">
+    <div class="step-head"><div class="step-no">7</div><h2>แผนรายชั่วโมงและข้อแนะนำ</h2></div>
+    <div class="tbl"><table id="planTbl"><thead><tr><th>ชั่วโมงที่</th><th class="num">UF rate (มล./ชม.)</th><th class="num">มล./กก./ชม.</th><th class="num">UF สะสมตามแผน (มล.)</th></tr></thead><tbody></tbody></table></div>
+    <div class="sub">ข้อแนะนำเพื่อป้องกันภาวะแทรกซ้อน</div>
+    <ul class="recs" id="recs"></ul>
+    <div class="stopbox">
+      <h3>หยุด UF ชั่วคราวและแจ้งแพทย์ทันทีเมื่อ</h3>
+      SBP &lt; 90 mmHg หรือลดลงเกิน 20 mmHg จากก่อนฟอก, MAP &lt; 65 mmHg, ต้องเพิ่มยากระตุ้นความดัน, ชีพจร &gt; 120 หรือ &lt; 50 ครั้ง/นาที,
+      หัวใจเต้นผิดจังหวะใหม่, SpO₂ &lt; 92% หรือต้องเพิ่ม FiO₂, ปลายมือเท้าเย็น/ซีด หรือระดับความรู้สึกตัวเปลี่ยน
+      <div class="hint" style="margin-top:6px">การจัดการเบื้องต้น: ตั้ง UF = 0, ลด blood flow, จัดท่าศีรษะต่ำ/ยกขา, ให้ NSS 100–200 มล. ตามแนวทางหน่วยงาน แล้วประเมินซ้ำ</div>
+    </div>
+  </section>
+
+  <!-- 8 ติดตาม -->
+  <section class="step">
+    <div class="step-head"><div class="step-no">8</div><h2>ติดตามระหว่างฟอก</h2></div>
+    <p class="step-why">บันทึกทุก 15 นาทีในชั่วโมงแรก แล้วทุก 15–30 นาทีตามระดับความเสี่ยง แถวจะเปลี่ยนสีเมื่อเข้าเกณฑ์เฝ้าระวัง</p>
+    <div class="tbl"><table class="mon" id="monTbl">
+      <thead><tr><th>เวลา</th><th>นาทีที่</th><th>SBP</th><th>DBP</th><th class="num">MAP</th><th>HR</th><th>SpO₂</th><th>UF สะสม</th><th class="num">ตามแผน</th><th>การแจ้งเตือน</th><th>การจัดการ</th><th></th></tr></thead>
+      <tbody></tbody></table></div>
+    <div class="actions no-print" style="margin-top:12px">
+      <button class="btn-soft" onclick="addMonRow()">เพิ่มแถว</button>
+      <button class="btn-soft" onclick="saveMon()">บันทึกการติดตาม</button>
+    </div>
+    <div class="toast" id="monToast"></div>
+  </section>
+
+  <section class="step no-print">
+    <div class="step-head"><div class="step-no">9</div><h2>ประวัติแผน UF ของผู้ป่วย</h2></div>
+    <div class="actions"><button class="btn-soft" onclick="loadHistory()">แสดงประวัติของ HN นี้</button></div>
+    <div class="tbl" id="histBox" style="margin-top:10px"></div>
+    <div class="sub">บันทึกในเครื่องนี้</div>
+    <p class="hint" style="margin-top:0">ทุกการบันทึกจะเก็บในเครื่องก่อน แล้วส่งขึ้น Google Sheet อัตโนมัติเมื่อมีอินเทอร์เน็ต</p>
+    <div class="tbl" id="localBox"></div>
+    <div class="actions">
+      <button class="btn-soft" onclick="flushQueue(true)">ส่งขึ้น Sheet ตอนนี้</button>
+      <button class="btn-soft" onclick="clearDevice()">ลบข้อมูลผู้ป่วยในเครื่องนี้</button>
+      <button class="btn-soft" onclick="logoutGate()">เปลี่ยนผู้ใช้งาน</button>
+    </div>
+    <div class="who" id="whoText"></div>
+  </section>
+
 </main>
 
+<aside class="result">
+  <div class="panel">
+    <h2>UF goal ที่แนะนำรอบนี้</h2>
+    <div class="uf-big"><span id="ufFinal">–</span><small>มล.</small></div>
+    <div class="uf-sub">
+      <div>อัตรา<strong id="ufRate">–</strong>มล./ชม.</div>
+      <div>ต่อน้ำหนัก<strong id="ufPerKg">–</strong>มล./กก./ชม.</div>
+    </div>
+    <div class="meter" aria-hidden="true"><i id="meterBar"></i></div>
+    <div class="meter-cap"><span>0</span><span id="meterMax">เพดาน – มล./กก./ชม.</span></div>
+    <div class="badges">
+      <div class="badge"><span>น้ำหนักที่ใช้</span><b id="bWt">–</b></div>
+      <div class="badge"><span>สถานะน้ำ</span><span id="bStatus" class="pill neutral">–</span></div>
+      <div class="badge"><span>เสี่ยง IDH</span><span id="bRisk" class="pill neutral">–</span></div>
+      <div class="badge"><span>ปริมาณที่ควรดึงทั้งหมด</span><b id="bDesired">–</b></div>
+      <div class="badge"><span>ยอดคงค้างรอบถัดไป</span><b id="bRemain">–</b></div>
+    </div>
+    <div class="why" id="whyText"></div>
+    <div class="alerts" id="alerts"></div>
+    <div class="actions">
+      <button class="btn-primary" onclick="savePlanClick()">บันทึกแผน</button>
+      <button class="btn-ghost" onclick="window.print()">พิมพ์</button>
+      <button class="btn-ghost" onclick="resetForm()">ล้างข้อมูล</button>
+    </div>
+    <div class="toast" id="planToast"></div>
+  </div>
+</aside>
+</div>
+
+<footer class="foot">
+  โปรแกรมคำนวณ UF สำหรับผู้ป่วยฟอกเลือดด้วยเครื่องไตเทียม<br>ผู้ดูแลระบบ <b>นางวรัญญู แสงก่ำ</b>
+  <details class="howto">
+    <summary>วิธีเพิ่มไอคอนแอปบนหน้าจอมือถือ</summary>
+    <b>iPhone / iPad (Safari)</b>
+    <ol><li>เปิดลิงก์ https://eanglerm.github.io/UF-HD/ ใน Safari</li><li>แตะปุ่มแชร์ (สี่เหลี่ยมมีลูกศรขึ้น)</li><li>เลือก "เพิ่มไปยังหน้าจอโฮม" เปิดสวิตช์ "เปิดเป็นเว็บแอป" แล้วแตะ "เพิ่ม"</li></ol>
+    <b>Android (Chrome)</b>
+    <ol><li>เปิดลิงก์ใน Chrome</li><li>แตะเมนู ⋮ มุมขวาบน</li><li>เลือก "เพิ่มลงในหน้าจอหลัก" หรือ "ติดตั้งแอป" แล้วแตะ "เพิ่ม"</li></ol>
+    <span class="hint">หลังเปิดครั้งแรก แอปเปิดได้แม้ไม่มีอินเทอร์เน็ต ข้อมูลจะเก็บในเครื่องและส่งขึ้นชีตเมื่อกลับมาออนไลน์</span>
+  </details>
+</footer>
+</div>
+
 <script>
-  const cleanUrl = location.origin + location.pathname;
-  const $ = id => document.getElementById(id);
+/* ===== เกณฑ์ปรับได้ – ให้ตรงกับแนวทางของหน่วยไตเทียม ===== */
+const CFG = {
+  // ระดับความเสี่ยง IDH → เพดานอัตรา UF (มล./กก./ชม.) และเพดานต่อรอบ (มล.)
+  tiers: [
+    { min: 0,  name: 'ต่ำ',     ufr: 8, cap: 2500, cls: 'ok'   },
+    { min: 4,  name: 'ปานกลาง', ufr: 6, cap: 2000, cls: 'warn' },
+    { min: 8,  name: 'สูง',      ufr: 4, cap: 1500, cls: 'risk' },
+    { min: 12, name: 'สูงมาก',   ufr: 2, cap: 1000, cls: 'risk' }
+  ],
+  insensiblePerKgDay: 10,   // มล./กก./วัน
+  feverPctPerC: 10,         // เพิ่ม % ต่อทุก 1°C ที่เกิน 37
+  roundTo: 50,
+  hardStop: { map: 60, ne: 0.2, lactate: 4 },
+  // สัดส่วนของสมดุลน้ำบวกที่จะดึงออก ตามคะแนนน้ำเกิน
+  overloadFactor: [ { min: 5, f: 1.0, name: 'น้ำเกินชัดเจน', cls: 'risk' },
+                    { min: 3, f: 0.75, name: 'น้ำเกินปานกลาง', cls: 'warn' },
+                    { min: 1, f: 0.5, name: 'น้ำเกินไม่ชัดเจน', cls: 'neutral' },
+                    { min: 0, f: 0, name: 'ไม่พบหลักฐานน้ำเกิน', cls: 'ok' } ]
+};
 
-  if (!ready) $('notReady').hidden = false;
-  $('openBtn').href = ready ? APP_URL : '#';
-  $('openBtn').addEventListener('click', e => {
-    if (!ready) { e.preventDefault(); $('toast').textContent = 'ยังเปิดไม่ได้ ผู้ดูแลระบบต้องใส่ลิงก์เว็บแอปก่อน'; }
-  });
+const $ = id => document.getElementById(id);
+const num = id => { const el = $(id); if (!el || el.value === '') return NaN; return parseFloat(el.value); };
+const val = id => $(id) ? $(id).value : '';
+const chk = id => $(id) ? $(id).checked : false;
+const sumIds = cls => [...document.querySelectorAll('.' + cls)].reduce((s, el) => s + (parseFloat(el.value) || 0), 0);
+const fmt = (x, d = 0) => isFinite(x) ? Number(x).toLocaleString('th-TH', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–';
+let R = null;   // ผลคำนวณล่าสุด
+let savedPlanId = '';
 
-  // แสดงวิธีของระบบที่ใช้อยู่ไว้ก่อน
-  const ua = navigator.userAgent;
-  if (/Android/.test(ua)) $('android').after($('ios'));
+function compute() {
+  const age = num('age'), sex = val('sex');
+  const dur = num('duration') > 0 ? num('duration') : 0;
 
-  // ให้ไอคอนที่เพิ่มบนหน้าจอโฮมจำลิงก์ที่มี ?go=1 → แตะแล้วเข้าแอปทันที
-  if (ready && !location.search.includes('go=1')) {
-    try { history.replaceState(null, '', cleanUrl + '?go=1'); } catch (e) {}
+  /* ---------- น้ำหนัก ---------- */
+  const ref = num('refWeight'), kh = num('kneeHeight');
+  let ht = num('height'), htSrc = 'วัดโดยตรง';
+  if (!(ht > 0) && kh > 0 && age > 0) {
+    ht = sex === 'M' ? 64.19 - 0.04 * age + 2.02 * kh : 84.88 - 0.24 * age + 1.83 * kh;   // Chumlea
+    htSrc = 'ประมาณจากความยาวเข่า';
   }
+  let ibw = ht > 0 ? (sex === 'M' ? 50 : 45.5) + 0.91 * (ht - 152.4) : NaN;   // Devine
+  if (ibw < 30) ibw = NaN;
+  let wt = NaN, wtNote = '';
+  if (ref > 0 && ibw > 0) {
+    wt = Math.min(ref, ibw);
+    wtNote = wt === ref ? 'น้ำหนักอ้างอิง (ต่ำกว่า IBW)' : 'IBW (ต่ำกว่าน้ำหนักอ้างอิง)';
+  } else if (ref > 0) { wt = ref; wtNote = 'น้ำหนักอ้างอิง'; }
+  else if (ibw > 0) { wt = ibw; wtNote = 'IBW จากส่วนสูง'; }
 
-  $('copyBtn').addEventListener('click', async () => {
-    const text = 'แอปคำนวณ UF สำหรับผู้ป่วยฟอกเลือด 💜\nเปิดลิงก์นี้แล้วทำตามวิธีเพิ่มไอคอนบนหน้าจอโฮม\n' + cleanUrl;
-    try {
-      await navigator.clipboard.writeText(text);
-      $('toast').textContent = 'คัดลอกแล้ว ไปวางในแชต LINE ได้เลย';
-    } catch (e) {
-      prompt('คัดลอกข้อความนี้ไปวางใน LINE', cleanUrl);
-    }
+  $('wtDerived').innerHTML = (ht > 0 || ref > 0)
+    ? `<span>ส่วนสูง: <b>${fmt(ht, 1)}</b> ซม. ${ht > 0 ? '(' + htSrc + ')' : ''}</span>
+       <span>IBW: <b>${fmt(ibw, 1)}</b> กก.</span>
+       <span>ใช้คำนวณ: <b>${fmt(wt, 1)}</b> กก. ${wtNote ? '– ' + wtNote : ''}</span>`
+    : 'กรอกน้ำหนักอ้างอิง หรือส่วนสูง/ความยาวเข่า อย่างน้อยหนึ่งค่า';
+
+  /* ---------- สมดุลน้ำ ---------- */
+  const hrs = num('hoursSince') >= 0 ? num('hoursSince') : 0;
+  const inTotal = sumIds('io-in'), outTotal = sumIds('io-out');
+  const tmax = num('tmax');
+  let insens = wt > 0 ? CFG.insensiblePerKgDay * wt * hrs / 24 : 0;
+  if (tmax > 37) insens *= 1 + CFG.feverPctPerC / 100 * (tmax - 37);
+  if (val('insOverride') !== '' && num('insOverride') >= 0) insens = num('insOverride');
+  const net = inTotal - outTotal - insens;
+  const cum = num('cumBalance');
+  const foBase = ref > 0 ? ref : wt;
+  const fo = isFinite(cum) && foBase > 0 ? (cum / 1000) / foBase * 100 : NaN;
+
+  $('ioDerived').innerHTML = `<span>น้ำเข้า <b>${fmt(inTotal)}</b></span><span>น้ำออก <b>${fmt(outTotal)}</b></span>
+    <span>Insensible <b>${fmt(insens)}</b></span><span>สุทธิ <b>${net >= 0 ? '+' : ''}${fmt(net)}</b> มล.</span>
+    ${isFinite(fo) ? `<span>%Fluid overload <b>${fmt(fo, 1)}%</b></span>` : ''}`;
+
+  /* ---------- คะแนนน้ำเกิน ---------- */
+  let ov = 0; const ovWhy = [];
+  const edema = +val('edema');
+  if (edema >= 3) { ov += 2; ovWhy.push('บวม ' + edema + '+'); } else if (edema >= 1) { ov += 1; ovWhy.push('บวม ' + edema + '+'); }
+  if (chk('crackles')) { ov += 1; ovWhy.push('crepitation'); }
+  if (chk('cxr')) { ov += 1; ovWhy.push('CXR น้ำเกิน'); }
+  if (val('blines') === '2') { ov += 2; ovWhy.push('B-lines กระจาย'); } else if (val('blines') === '1') { ov += 1; ovWhy.push('B-lines บางตำแหน่ง'); }
+  const fio2 = num('fio2'), spo2 = num('spo2'), peep = num('peep');
+  if (fio2 >= 50 || spo2 < 92) { ov += 1; ovWhy.push('ต้องใช้ออกซิเจนสูง'); }
+  const cvp = num('cvp');
+  if (cvp >= 12) { ov += 1; ovWhy.push('CVP ≥ 12'); }
+  if (fo >= 10) { ov += 2; ovWhy.push('%FO ≥ 10%'); } else if (fo >= 5) { ov += 1; ovWhy.push('%FO 5–10%'); }
+
+  const respWhy = [];
+  if (val('plr') === 'pos') respWhy.push('PLR ตอบสนอง');
+  if (num('ivcDi') > 18) respWhy.push('IVC distensibility > 18%');
+  if (cvp < 6) respWhy.push('CVP < 6');
+  const responsive = respWhy.length > 0;
+
+  let ovTier = CFG.overloadFactor.find(t => ov >= t.min);
+  let statusName = ovTier.name, statusCls = ovTier.cls, factor = ovTier.f;
+  if (responsive) { statusName = 'ยังตอบสนองต่อสารน้ำ'; statusCls = 'risk'; factor = 0; }
+
+  $('ovDerived').innerHTML = `<span>คะแนนน้ำเกิน <b>${ov}</b></span><span>${ovWhy.join(', ') || 'ไม่มีอาการแสดงน้ำเกิน'}</span>
+    ${responsive ? `<span style="color:var(--risk)">พบสัญญาณตอบสนองต่อสารน้ำ: <b style="color:var(--risk)">${respWhy.join(', ')}</b></span>` : ''}`;
+
+  /* ---------- คะแนนเสี่ยง IDH ---------- */
+  const sbp = num('sbp'), dbp = num('dbp'), hr = num('hr');
+  const map = sbp > 0 && dbp > 0 ? (sbp + 2 * dbp) / 3 : NaN;
+  const ne = num('ne') || 0, lac = num('lactate'), alb = num('albumin'), hb = num('hb'), k = num('k');
+  let s = 0; const sWhy = [];
+  const add = (p, t) => { s += p; sWhy.push(t + ' +' + p); };
+  if (age >= 85) add(2, 'อายุ ≥ 85'); else if (age >= 75) add(1, 'อายุ ≥ 75');
+  if (map < 65) add(3, 'MAP < 65'); else if (map < 75) add(1, 'MAP 65–74');
+  if (sbp < 100) add(1, 'SBP < 100');
+  if (ne > 0.1) add(5, 'NE > 0.1'); else if (ne > 0) add(3, 'ใช้ NE');
+  if (chk('otherPressor')) add(2, 'ยากระตุ้นความดันร่วม');
+  if (chk('inotrope')) add(2, 'inotrope');
+  if (hr > 110) add(1, 'HR > 110');
+  if (val('rhythm') === 'af') add(1, 'AF'); else if (val('rhythm') === 'new') add(3, 'arrhythmia ใหม่');
+  if (lac > 2) add(1, 'lactate > 2');
+  if (alb < 2.5) add(2, 'albumin < 2.5'); else if (alb < 3) add(1, 'albumin < 3');
+  if (hb < 8) add(1, 'Hb < 8');
+  if (chk('sepsis')) add(2, 'sepsis');
+  if (chk('hf')) add(2, 'หัวใจล้มเหลว');
+  if (chk('cad')) add(1, 'CAD');
+  if (chk('dm')) add(1, 'เบาหวาน');
+  if (chk('cirrhosis')) add(2, 'ตับแข็ง');
+  if (chk('priorIdh')) add(2, 'เคย IDH');
+  if (chk('vent')) add(1, 'เครื่องช่วยหายใจ');
+  if (peep >= 10) add(1, 'PEEP ≥ 10');
+
+  const tier = [...CFG.tiers].reverse().find(t => s >= t.min);
+
+  const stop = [];
+  if (map < CFG.hardStop.map) stop.push('MAP < ' + CFG.hardStop.map + ' mmHg');
+  if (ne > CFG.hardStop.ne) stop.push('Norepinephrine > ' + CFG.hardStop.ne + ' mcg/kg/min');
+  if (lac >= CFG.hardStop.lactate) stop.push('Lactate ≥ ' + CFG.hardStop.lactate);
+  if (val('rhythm') === 'new') stop.push('หัวใจเต้นผิดจังหวะใหม่/คุมไม่ได้');
+
+  $('hdDerived').innerHTML = `<span>MAP <b>${fmt(map)}</b></span><span>คะแนน IDH <b>${s}</b> – ${tier.name}</span>
+    <span>เพดาน <b>${tier.ufr}</b> มล./กก./ชม., ไม่เกิน <b>${fmt(tier.cap)}</b> มล./รอบ</span>`;
+
+  /* ---------- คำนวณ UF ---------- */
+  const intra = sumIds('io-hd');
+  const extra = num('docExtra') || 0;
+  let desired = responsive ? 0 : Math.max(0, net) * factor + intra + extra;
+  const limitByRate = wt > 0 ? tier.ufr * wt * dur : 0;
+  let final = Math.min(desired, limitByRate, tier.cap);
+  let binding = 'ตามปริมาณที่ควรดึง';
+  if (desired > 0 && final === limitByRate && limitByRate < desired) binding = `จำกัดด้วยอัตรา ${tier.ufr} มล./กก./ชม. × ${dur} ชม.`;
+  else if (desired > 0 && final === tier.cap && tier.cap < desired) binding = `จำกัดด้วยเพดาน ${fmt(tier.cap)} มล./รอบ`;
+  if (stop.length) { final = 0; binding = 'ไม่ควรดึงน้ำจนกว่าระบบไหลเวียนจะคงที่'; }
+  final = Math.max(0, Math.floor(final / CFG.roundTo) * CFG.roundTo);
+  const rate = dur > 0 ? final / dur : 0;
+  const perKg = wt > 0 ? rate / wt : 0;
+  const remaining = Math.max(0, Math.round(desired - final));
+  const hoursNeeded = wt > 0 ? desired / (tier.ufr * wt) : NaN;
+
+  /* ---------- แจ้งเตือน ---------- */
+  const alerts = [];
+  if (!(wt > 0)) alerts.push(['risk', 'ยังไม่มีน้ำหนักสำหรับคำนวณ กรุณากรอกน้ำหนักอ้างอิงหรือความยาวเข่า']);
+  if (!(dur > 0)) alerts.push(['risk', 'กรุณาระบุระยะเวลาฟอก']);
+  if (!(sbp > 0 && dbp > 0)) alerts.push(['warn', 'ยังไม่ได้กรอกความดันโลหิตก่อนฟอก']);
+  if (stop.length) alerts.push(['risk', 'ไม่แนะนำให้ดึงน้ำ/พิจารณาเลื่อน IHD: ' + stop.join(', ') + ' – ปรึกษาอายุรแพทย์โรคไตเรื่อง CRRT']);
+  if (responsive) alerts.push(['risk', 'ผู้ป่วยยังตอบสนองต่อสารน้ำ การดึงน้ำเสี่ยงความดันตก ตั้ง UF = 0 หรือเท่ากับน้ำที่ได้รับระหว่างฟอกเฉพาะเมื่อแพทย์เห็นชอบ']);
+  if (!responsive && ov === 0 && !stop.length) alerts.push(['info', 'ไม่พบหลักฐานน้ำเกิน ตั้ง UF เท่ากับน้ำที่จะได้รับระหว่างฟอก (net even)']);
+  if (remaining > 0 && !stop.length && !responsive) {
+    alerts.push(['warn', `ดึงไม่หมดในรอบนี้ คงค้าง ${fmt(remaining)} มล. ถ้าต้องการดึงทั้งหมดที่อัตราปลอดภัยต้องใช้เวลาประมาณ ${fmt(hoursNeeded, 1)} ชม. พิจารณา SLED/CRRT หรือเพิ่มรอบฟอก`]);
+  }
+  if (tier.name === 'สูงมาก' && !stop.length) alerts.push(['risk', 'ความเสี่ยงสูงมาก ควรพิจารณา CRRT หรือ SLED แทน IHD']);
+  if (edema >= 3 && fo >= 10 && alb < 2.5) alerts.push(['info', 'บวมมากร่วมกับอัลบูมินต่ำ น้ำส่วนใหญ่อาจอยู่นอกหลอดเลือด อัตรา refill ช้า ควรดึงช้าและใช้เวลานานขึ้น']);
+
+  /* ---------- ข้อแนะนำ ---------- */
+  const recs = [];
+  recs.push(`วัด BP/HR/SpO₂ ทุก 15 นาทีในชั่วโมงแรก ${tier.cls === 'risk' ? 'และทุก 15 นาทีตลอดการฟอก' : 'จากนั้นทุก 30 นาที'}`);
+  recs.push('ใช้น้ำยาฟอกเย็น 35.5–36.0°C และโซเดียมในน้ำยา 140–145 mmol/L ตามแนวทางหน่วยงาน เพื่อลดความดันตก');
+  recs.push('เริ่ม blood flow 150–200 มล./นาที แล้วค่อยเพิ่มตามการทนได้ ต่อสายแบบไม่ทิ้ง prime (isovolemic connection) ในผู้ป่วยความดันไม่คงที่');
+  recs.push('ทบทวนงดยาลดความดัน และลดยานอนหลับ/ยาระงับประสาทแบบ bolus ก่อนฟอกตามที่แพทย์เห็นชอบ');
+  recs.push('เตรียม NSS 100–200 มล. และจัดท่าศีรษะต่ำได้ทันที');
+  if (val('profile') === 'slow' || tier.cls !== 'ok') recs.push('ใช้อัตรา UF ต่ำในชั่วโมงแรก เพราะความดันมักตกช่วงเริ่มต่อสาย');
+  if (ne > 0) recs.push('ผู้ป่วยใช้ยากระตุ้นความดัน: ตกลงเป้าหมาย MAP กับแพทย์ก่อนฟอก และให้ปรับขนาดยาได้ตามแนวทาง ไม่เพิ่ม UF ขณะเพิ่มยา');
+  if (alb < 2.5) recs.push('อัลบูมินต่ำ: พิจารณาให้อัลบูมินตามดุลยพินิจแพทย์ และนับเป็นน้ำเข้าระหว่างฟอก');
+  if (hb < 8) recs.push('Hb ต่ำ: ถ้าให้เลือดระหว่างฟอก ให้นับปริมาตรเข้าไปในน้ำที่ต้องดึงออก');
+  if (isFinite(k) && k < 4) recs.push('K⁺ < 4: หลีกเลี่ยงน้ำยา K ต่ำ (ใช้ K 3–4 ตามแนวทาง) ป้องกันหัวใจเต้นผิดจังหวะ');
+  if (val('rhythm') !== 'sinus' || chk('cad') || chk('hf')) recs.push('ติดตามคลื่นไฟฟ้าหัวใจต่อเนื่องระหว่างฟอก');
+  if (chk('firstHd')) recs.push('ฟอกครั้งแรก/BUN สูง: ลดเวลาและ blood flow เพื่อป้องกัน dialysis disequilibrium');
+  if (chk('bleed')) recs.push('เสี่ยงเลือดออก: พิจารณาฟอกแบบไม่ใช้เฮพาริน (heparin-free) และ flush ตามแนวทาง');
+  if (peep >= 10) recs.push('PEEP สูงลดเลือดไหลกลับหัวใจ เฝ้าระวังความดันตกมากขึ้น');
+  if (remaining > 0 && !stop.length && !responsive) recs.push(`วางแผนดึงส่วนที่คงค้าง ${fmt(remaining)} มล. ในรอบถัดไป หรือเปลี่ยนเป็นการฟอกแบบช้าต่อเนื่อง`);
+  recs.push('หลังฟอก ประเมินอาการ ภาวะน้ำเกิน และสมดุลน้ำใหม่ บันทึกเป็นฐานสำหรับรอบถัดไป');
+
+  R = { hn: val('hn'), name: val('pname'), bed: val('bed'), hdDate: val('hdDate'), age, sex, modality: val('modality'),
+        duration: dur, weight: +fmt(wt, 1).replace(/,/g, '') || '', weightNote: wtNote, net: Math.round(net), insensible: Math.round(insens),
+        fo: isFinite(fo) ? +fo.toFixed(1) : '', ovScore: ov, status: statusName, idhScore: s, tier: tier.name,
+        map: isFinite(map) ? Math.round(map) : '', desired: Math.round(desired), final, rate: Math.round(rate), perKg: +perKg.toFixed(2),
+        remaining, stopReasons: stop, recs, sbp, wt, tierObj: tier, raw: collectRaw() };
+
+  /* ---------- แสดงผล ---------- */
+  $('ufFinal').textContent = wt > 0 && dur > 0 ? fmt(final) : '–';
+  $('ufRate').textContent = wt > 0 && dur > 0 ? fmt(rate) : '–';
+  $('ufPerKg').textContent = wt > 0 && dur > 0 ? fmt(perKg, 1) : '–';
+  $('meterBar').style.width = wt > 0 ? Math.min(100, perKg / tier.ufr * 100) + '%' : '0';
+  $('meterMax').textContent = 'เพดาน ' + tier.ufr + ' มล./กก./ชม.';
+  $('bWt').textContent = wt > 0 ? fmt(wt, 1) + ' กก.' : '–';
+  $('bStatus').textContent = statusName; $('bStatus').className = 'pill ' + statusCls;
+  $('bRisk').textContent = tier.name + ' (' + s + ')'; $('bRisk').className = 'pill ' + tier.cls;
+  $('bDesired').textContent = fmt(desired) + ' มล.';
+  $('bRemain').textContent = fmt(remaining) + ' มล.';
+  $('whyText').textContent = wt > 0 ? binding + (sWhy.length ? ' | ปัจจัยเสี่ยง: ' + sWhy.join(', ') : '') : '';
+  $('alerts').innerHTML = alerts.map(a => `<div class="alert ${a[0] === 'risk' ? '' : a[0]}">${a[1]}</div>`).join('');
+  $('recs').innerHTML = recs.map(r => `<li>${r}</li>`).join('');
+
+  renderPlan(final, dur, wt, tier);
+  evaluateMon();
+}
+
+function renderPlan(final, dur, wt, tier) {
+  const tb = document.querySelector('#planTbl tbody');
+  if (!(dur > 0) || !(wt > 0)) { tb.innerHTML = '<tr><td colspan="4" class="hint">กรอกน้ำหนักและระยะเวลาฟอกเพื่อสร้างแผน</td></tr>'; R.plan = []; return; }
+  const segs = []; for (let i = 0; i < Math.ceil(dur); i++) segs.push(Math.min(1, dur - i));
+  const avg = final / dur, maxHr = tier.ufr * wt;
+  let rates = segs.map(() => avg);
+  if (val('profile') === 'slow' && segs.length > 1 && final > 0) {
+    let first = avg * 0.5;
+    let rest = (final - first * segs[0]) / (dur - segs[0]);
+    if (rest > maxHr) { rest = maxHr; first = (final - rest * (dur - segs[0])) / segs[0]; }
+    rates = segs.map((_, i) => i === 0 ? first : rest);
+  }
+  let cum = 0; const plan = [];
+  tb.innerHTML = segs.map((sg, i) => {
+    cum += rates[i] * sg; plan.push({ hour: i + 1, rate: rates[i], cum });
+    return `<tr><td>${i + 1}${sg < 1 ? ' (' + Math.round(sg * 60) + ' นาที)' : ''}</td>
+      <td class="num">${fmt(rates[i])}</td><td class="num">${fmt(rates[i] / wt, 1)}</td><td class="num">${fmt(cum)}</td></tr>`;
+  }).join('');
+  R.plan = plan;
+}
+
+function plannedAt(min) {
+  if (!R || !R.plan || !R.plan.length || !(min >= 0)) return NaN;
+  const h = min / 60; let cum = 0;
+  for (let i = 0; i < R.plan.length; i++) {
+    const seg = Math.min(1, R.duration - i);
+    if (h <= i + seg) return cum + R.plan[i].rate * (h - i);
+    cum += R.plan[i].rate * seg;
+  }
+  return cum;
+}
+
+/* ===== ติดตามระหว่างฟอก ===== */
+const MON_FIELDS = ['time', 'min', 'sbp', 'dbp', 'hr', 'spo2', 'uf', 'act'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+function addMonRow(d = {}) {
+  const tb = document.querySelector('#monTbl tbody');
+  const tr = document.createElement('tr');
+  const t = d.time || new Date().toTimeString().slice(0, 5);
+  tr.dataset.rid = d.rid || uid('R');
+  const v = k => esc(d[k] ?? '');
+  tr.innerHTML = `<td><input type="time" class="m-time" value="${esc(t)}"></td>
+    <td><input type="number" class="m-min" style="width:64px" value="${v('min')}"></td>
+    <td><input type="number" class="m-sbp" style="width:64px" value="${v('sbp')}"></td><td><input type="number" class="m-dbp" style="width:64px" value="${v('dbp')}"></td>
+    <td class="num m-map">–</td><td><input type="number" class="m-hr" style="width:60px" value="${v('hr')}"></td>
+    <td><input type="number" class="m-spo2" style="width:60px" value="${v('spo2')}"></td><td><input type="number" class="m-uf" style="width:76px" value="${v('uf')}"></td>
+    <td class="num m-plan">–</td><td class="m-alert" style="min-width:140px"></td>
+    <td><input type="text" class="m-act" style="min-width:130px" value="${v('act')}"></td>
+    <td><button class="btn-soft no-print m-del" onclick="delMonRow(this)" aria-label="ลบแถว">ลบ</button></td>`;
+  tb.appendChild(tr);
+  if (d.saved) lockRow(tr);
+  evaluateMon();
+  saveDraftSoon();
+}
+
+function delMonRow(btn) { btn.closest('tr').remove(); saveDraftSoon(); }
+
+function lockRow(tr) {
+  tr.dataset.saved = '1';
+  tr.classList.add('saved');
+  tr.querySelectorAll('input').forEach(i => { i.readOnly = true; });
+  const b = tr.querySelector('.m-del');
+  if (b) b.outerHTML = '<span class="tag synced" title="บันทึกแล้ว">✓</span>';
+}
+
+function monRowsData() {
+  return [...document.querySelectorAll('#monTbl tbody tr')].map(tr => {
+    const o = { rid: tr.dataset.rid, saved: tr.dataset.saved === '1' };
+    MON_FIELDS.forEach(k => { o[k] = tr.querySelector('.m-' + k).value; });
+    return o;
   });
+}
+
+function evaluateMon() {
+  const base = R ? R.sbp : NaN;
+  document.querySelectorAll('#monTbl tbody tr').forEach(tr => {
+    const g = c => parseFloat(tr.querySelector(c).value);
+    const sbp = g('.m-sbp'), dbp = g('.m-dbp'), hr = g('.m-hr'), spo2 = g('.m-spo2'), uf = g('.m-uf'), min = g('.m-min');
+    const map = sbp > 0 && dbp > 0 ? (sbp + 2 * dbp) / 3 : NaN;
+    tr.querySelector('.m-map').textContent = fmt(map);
+    const planned = plannedAt(min);
+    tr.querySelector('.m-plan').textContent = fmt(planned);
+    const a = [];
+    if (sbp < 90) a.push('SBP < 90');
+    if (base > 0 && sbp > 0 && base - sbp > 20) a.push('SBP ลด > 20');
+    if (map < 65) a.push('MAP < 65');
+    if (hr > 120 || hr < 50) a.push('HR ผิดปกติ');
+    if (spo2 < 92) a.push('SpO₂ < 92');
+    const c = [];
+    if (isFinite(planned) && uf > 0 && uf - planned > 200) c.push('UF เกินแผน');
+    tr.querySelector('.m-alert').textContent = a.length ? 'หยุด UF/แจ้งแพทย์: ' + a.join(', ') : c.join(', ');
+    tr.className = (a.length ? 'bad' : c.length ? 'caution' : '') + (tr.dataset.saved === '1' ? ' saved' : '');
+  });
+}
+
+function saveMon() {
+  if (!val('hn')) { $('monToast').textContent = 'กรุณาระบุ HN ก่อนบันทึก'; $('hn').focus(); return; }
+  const trs = [...document.querySelectorAll('#monTbl tbody tr')]
+    .filter(tr => tr.dataset.saved !== '1' && (tr.querySelector('.m-sbp').value || tr.querySelector('.m-uf').value || tr.querySelector('.m-hr').value));
+  if (!trs.length) { $('monToast').textContent = 'ไม่มีแถวใหม่ที่ต้องบันทึก'; return; }
+  const rows = trs.map(tr => {
+    const q = c => tr.querySelector(c).value;
+    return { rid: tr.dataset.rid, time: q('.m-time'), sbp: q('.m-sbp'), dbp: q('.m-dbp'), map: tr.querySelector('.m-map').textContent,
+      hr: q('.m-hr'), spo2: q('.m-spo2'), ufDone: q('.m-uf'), ufPlan: tr.querySelector('.m-plan').textContent,
+      alert: tr.querySelector('.m-alert').textContent, action: q('.m-act') };
+  });
+  enqueue('mon', { hn: val('hn'), planId: savedPlanId, rows }, `ติดตาม ${rows.length} แถว`);
+  trs.forEach(lockRow);
+  saveDraftSoon();
+  $('monToast').textContent = `บันทึกในเครื่องแล้ว ${rows.length} แถว` + syncHint();
+}
+
+/* ===== บันทึก/ประวัติ ===== */
+function collectRaw() {
+  const o = {};
+  document.querySelectorAll('main input, main select').forEach(el => {
+    if (!el.id) return;
+    o[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+  });
+  return o;
+}
+
+function savePlanClick() {
+  if (!R) compute();
+  if (!val('hn')) {
+    $('planToast').textContent = 'กรุณาระบุ HN ก่อนบันทึก';
+    $('hn').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('hn').focus(); return;
+  }
+  const p = { ...R }; delete p.tierObj; delete p.plan;
+  p.planId = 'UF-' + new Date().toISOString().slice(2, 19).replace(/\D/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  p.clientSavedAt = new Date().toLocaleString('th-TH');
+  savedPlanId = p.planId;
+  enqueue('plan', p, `แผน UF ${fmt(p.final)} มล.`);
+  saveDraftSoon();
+  $('planToast').textContent = 'บันทึกในเครื่องแล้ว รหัส ' + p.planId + syncHint();
+}
+
+function loadHistory() {
+  if (!val('hn')) { $('histBox').innerHTML = '<p class="hint">กรุณาระบุ HN ก่อน</p>'; return; }
+  if (!apiReady()) { $('histBox').innerHTML = '<p class="hint">ยังไม่ได้เชื่อม Google Sheet (ผู้ดูแลระบบต้องใส่ลิงก์ API_URL)</p>'; return; }
+  if (!navigator.onLine) { $('histBox').innerHTML = '<p class="hint">ออฟไลน์อยู่ ดูประวัติจาก Sheet ได้เมื่อมีอินเทอร์เน็ต</p>'; return; }
+  $('histBox').innerHTML = '<p class="hint">กำลังโหลด…</p>';
+  api('history', { hn: val('hn') })
+    .then(res => {
+      const list = res.list || [];
+      $('histBox').innerHTML = list.length
+        ? `<table><thead><tr><th>บันทึกเมื่อ</th><th>วันที่ฟอก</th><th>รูปแบบ</th><th class="num">น้ำหนัก</th><th class="num">สมดุลน้ำ</th><th>สถานะ</th><th>เสี่ยง</th><th class="num">UF goal</th><th class="num">มล./กก./ชม.</th><th class="num">คงค้าง</th></tr></thead><tbody>
+          ${list.map(h => `<tr><td>${esc(h.savedAt)}</td><td>${esc(h.hdDate)}</td><td>${esc(h.modality)} ${esc(h.duration)} ชม.</td><td class="num">${esc(h.weight)}</td><td class="num">${esc(h.net)}</td><td>${esc(h.status)}</td><td>${esc(h.tier)}</td><td class="num">${esc(h.final)}</td><td class="num">${esc(h.perKg)}</td><td class="num">${esc(h.remaining)}</td></tr>`).join('')}
+          </tbody></table>`
+        : '<p class="hint">ยังไม่มีแผนที่บันทึกไว้ใน Sheet สำหรับ HN นี้</p>';
+    })
+    .catch(e => {
+      if (e.code === 'PIN') handlePinError();
+      $('histBox').innerHTML = '<p class="hint">โหลดประวัติไม่สำเร็จ: ' + esc(e.message) + '</p>';
+    });
+}
+
+/* ===== เก็บข้อมูลในเครื่อง + ส่งขึ้น Google Sheet ===== */
+const KEY_ITEMS = 'ufp.items', KEY_DRAFT = 'ufp.draft', KEEP_SYNCED = 30;
+const memStore = {};
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return memStore[k] ?? d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { memStore[k] = v; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} delete memStore[k]; }
+};
+const KEY_AUTH = 'ufp.auth';
+const apiReady = () => /^https:\/\/script\.google\.com\/.+\/exec/.test(API_URL);
+const getAuth = () => store.get(KEY_AUTH, null);
+
+async function api(action, data = {}, auth = getAuth()) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 30000);
+  try {
+    const r = await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action, pin: auth && auth.pin, recorder: auth && auth.name, ...data }),
+      signal: ctrl.signal
+    });
+    const j = await r.json();
+    if (!j.ok) { const e = new Error(j.error || 'เกิดข้อผิดพลาด'); e.code = j.code; throw e; }
+    return j;
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('การเชื่อมต่อช้า');
+    if (!e.code && e instanceof TypeError) throw new Error('เชื่อมต่อ Google Sheet ไม่ได้');
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+let syncing = false, lastSyncError = '';
+
+function enqueue(type, data, label) {
+  const items = store.get(KEY_ITEMS, []);
+  items.unshift({ qid: uid('Q'), type, data, label, hn: data.hn, at: new Date().toLocaleString('th-TH'), status: 'pending' });
+  store.set(KEY_ITEMS, items);
+  renderLocal();
+  flushQueue();
+}
+
+function syncHint() {
+  if (!apiReady()) return ' (ยังไม่ได้เชื่อม Google Sheet)';
+  return navigator.onLine ? ' กำลังส่งขึ้น Sheet…' : ' จะส่งขึ้น Sheet เมื่อกลับมาออนไลน์';
+}
+
+function flushQueue(manual) {
+  const pending = store.get(KEY_ITEMS, []).filter(i => i.status === 'pending');
+  if (!pending.length || syncing) { updateNet(); return; }
+  if (!apiReady() || !navigator.onLine || !getAuth()) { updateNet(); return; }
+  syncing = true; updateNet();
+  api('sync', { items: pending.map(i => ({ qid: i.qid, type: i.type, data: i.data })) })
+    .then(res => {
+      syncing = false;
+      const done = new Set(res.done || []);
+      let items = store.get(KEY_ITEMS, []).map(i => done.has(i.qid) ? { ...i, status: 'synced' } : i);
+      const keepPending = items.filter(i => i.status === 'pending');
+      const synced = items.filter(i => i.status === 'synced').slice(0, KEEP_SYNCED);
+      items = [...keepPending, ...synced].sort((a, b) => (a.qid < b.qid ? 1 : -1));
+      store.set(KEY_ITEMS, items);
+      lastSyncError = (res.failed && res.failed.length) ? res.failed[0].msg : '';
+      renderLocal(); updateNet();
+      if (done.size) {
+        ['planToast', 'monToast'].forEach(id => { if (/กำลังส่ง|จะส่ง|ไม่สำเร็จ/.test($(id).textContent)) $(id).textContent = $(id).textContent.replace(/ (กำลังส่งขึ้น Sheet…|จะส่งขึ้น Sheet เมื่อกลับมาออนไลน์|ยังส่งขึ้น Sheet ไม่สำเร็จ.*)$/, ' และส่งขึ้น Sheet แล้ว'); });
+      }
+    })
+    .catch(e => {
+      syncing = false;
+      lastSyncError = e.message;
+      updateNet();
+      ['planToast', 'monToast'].forEach(id => { $(id).textContent = $(id).textContent.replace(' กำลังส่งขึ้น Sheet…', ' ยังส่งขึ้น Sheet ไม่สำเร็จ ข้อมูลอยู่ในเครื่อง ระบบจะลองใหม่อัตโนมัติ'); });
+      if (e.code === 'PIN') handlePinError();
+      else if (manual) alert('ยังส่งขึ้น Sheet ไม่สำเร็จ: ' + lastSyncError + '\nข้อมูลยังอยู่ในเครื่อง ระบบจะลองใหม่อัตโนมัติ');
+    });
+}
+
+/* ----- ผู้ใช้งานและ PIN ----- */
+function showGate(msg) {
+  const a = getAuth();
+  $('gateName').value = (a && a.name) || $('gateName').value || '';
+  $('gatePin').value = '';
+  $('gateMsg').textContent = msg || '';
+  $('gate').hidden = false;
+  setTimeout(() => ($('gateName').value ? $('gatePin') : $('gateName')).focus(), 50);
+}
+
+async function submitGate(ev) {
+  ev.preventDefault();
+  const name = $('gateName').value.trim(), pin = $('gatePin').value.trim();
+  if (!name || !pin) { $('gateMsg').textContent = 'กรุณากรอกชื่อผู้ใช้งานและ PIN'; return; }
+  if (!navigator.onLine) { $('gateMsg').textContent = 'ครั้งแรกต้องมีอินเทอร์เน็ตเพื่อตรวจ PIN'; return; }
+  $('gateBtn').disabled = true; $('gateMsg').textContent = 'กำลังตรวจสอบ…';
+  try {
+    await api('ping', {}, { name, pin });
+    store.set(KEY_AUTH, { name, pin });
+    $('gate').hidden = true;
+    $('gateMsg').textContent = '';
+    renderWho(); flushQueue();
+  } catch (e) {
+    $('gateMsg').textContent = e.message;
+  } finally {
+    $('gateBtn').disabled = false;
+  }
+}
+
+function handlePinError() {
+  store.del(KEY_AUTH);
+  renderWho();
+  showGate('PIN ของหน่วยงานถูกเปลี่ยน กรุณาใส่ PIN ใหม่');
+}
+
+function logoutGate() {
+  if (!confirm('ออกจากผู้ใช้งานนี้ แล้วใส่ชื่อและ PIN ใหม่?\n(ข้อมูลที่บันทึกในเครื่องยังอยู่ครบ)')) return;
+  store.del(KEY_AUTH);
+  renderWho();
+  showGate();
+}
+
+function renderWho() {
+  const a = getAuth();
+  $('whoText').textContent = a ? 'ผู้ใช้งานในเครื่องนี้: ' + a.name : '';
+}
+
+function initGate() {
+  if (!apiReady()) return;            // ยังไม่ได้ตั้งค่า ใช้โหมดทดลอง
+  if (!getAuth()) { showGate(); return; }
+  renderWho();
+  if (navigator.onLine) api('ping').catch(e => { if (e.code === 'PIN') handlePinError(); });
+}
+
+function updateNet() {
+  const n = store.get(KEY_ITEMS, []).filter(i => i.status === 'pending').length;
+  const chip = $('netChip'), txt = $('netText');
+  chip.className = 'net';
+  let html;
+  if (!navigator.onLine) { chip.classList.add('off'); html = 'ออฟไลน์'; }
+  else if (syncing) { chip.classList.add('wait'); html = 'กำลังส่งขึ้น Sheet…'; }
+  else { html = apiReady() ? 'ออนไลน์' : 'โหมดทดลอง (ยังไม่เชื่อม Sheet)'; }
+  if (n && !syncing) {
+    chip.classList.add(navigator.onLine ? 'wait' : 'off');
+    html += ` · รอส่ง ${n} รายการ`;
+    if (navigator.onLine && apiReady() && getAuth()) html += ' <button onclick="flushQueue(true)">ส่งตอนนี้</button>';
+  }
+  txt.innerHTML = html;
+  if (lastSyncError && n) chip.title = 'ส่งไม่สำเร็จครั้งล่าสุด: ' + lastSyncError; else chip.removeAttribute('title');
+}
+
+function renderLocal() {
+  const items = store.get(KEY_ITEMS, []);
+  $('localBox').innerHTML = items.length
+    ? `<table><thead><tr><th>บันทึกเมื่อ</th><th>HN</th><th>รายการ</th><th>สถานะ</th></tr></thead><tbody>
+        ${items.slice(0, 40).map(i => `<tr><td>${esc(i.at)}</td><td>${esc(i.hn)}</td><td>${esc(i.label)}</td>
+          <td><span class="tag ${i.status}">${i.status === 'pending' ? 'รอส่งขึ้น Sheet' : 'ส่งแล้ว'}</span></td></tr>`).join('')}
+      </tbody></table>`
+    : '<p class="hint">ยังไม่มีข้อมูลที่บันทึกในเครื่องนี้</p>';
+}
+
+function clearDevice() {
+  const n = store.get(KEY_ITEMS, []).filter(i => i.status === 'pending').length;
+  const msg = n
+    ? `ยังมี ${n} รายการที่ยังไม่ได้ส่งขึ้น Sheet ถ้าลบตอนนี้ข้อมูลเหล่านี้จะหายไป\nยืนยันลบข้อมูลผู้ป่วยทั้งหมดในเครื่องนี้?`
+    : 'ลบข้อมูลผู้ป่วยทั้งหมดที่เก็บในเครื่องนี้ (รวมแบบฟอร์มที่กรอกค้างไว้)?';
+  if (!confirm(msg)) return;
+  store.del(KEY_ITEMS); store.del(KEY_DRAFT);
+  renderLocal(); updateNet();
+}
+
+/* ----- แบบฟอร์มที่กรอกค้างไว้ ----- */
+let draftTimer = null, restoring = false;
+function saveDraftSoon() {
+  if (restoring) return;
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => {
+    store.set(KEY_DRAFT, { at: Date.now(), fields: collectRaw(), mon: monRowsData(), planId: savedPlanId });
+  }, 600);
+}
+
+function checkDraft() {
+  const d = store.get(KEY_DRAFT, null);
+  if (!d || !d.fields) return;
+  const hasData = d.fields.hn || d.fields.refWeight || d.fields.sbp || (d.mon || []).some(r => r.sbp || r.uf);
+  if (!hasData || Date.now() - d.at > 48 * 3600 * 1000) { store.del(KEY_DRAFT); return; }
+  $('draftText').textContent = `พบข้อมูลที่กรอกค้างไว้${d.fields.hn ? ' ของ HN ' + d.fields.hn : ''} เมื่อ ${new Date(d.at).toLocaleString('th-TH')}`;
+  $('draftBar').classList.add('show');
+}
+
+function restoreDraft() {
+  const d = store.get(KEY_DRAFT, null);
+  if (!d) return;
+  restoring = true;
+  Object.entries(d.fields).forEach(([id, v]) => {
+    const el = $(id); if (!el) return;
+    if (el.type === 'checkbox') el.checked = !!v; else el.value = v;
+  });
+  savedPlanId = d.planId || '';
+  document.querySelector('#monTbl tbody').innerHTML = '';
+  (d.mon && d.mon.length ? d.mon : [{ min: 0 }]).forEach(r => addMonRow(r));
+  restoring = false;
+  $('draftBar').classList.remove('show');
+  compute();
+}
+
+function discardDraft() {
+  store.del(KEY_DRAFT);
+  $('draftBar').classList.remove('show');
+}
+
+function resetForm() {
+  if (!confirm('ล้างข้อมูลในแบบฟอร์มเพื่อเริ่มผู้ป่วยรายใหม่?\n(ข้อมูลที่บันทึกแล้วยังอยู่ในเครื่องและใน Sheet)')) return;
+  store.del(KEY_DRAFT);
+  location.reload();
+}
+
+/* ===== เริ่มต้น ===== */
+document.addEventListener('input', e => {
+  if (e.target.closest('#gate')) return;
+  if (e.target.closest('#monTbl')) evaluateMon(); else compute();
+  saveDraftSoon();
+});
+document.addEventListener('change', e => { if (e.target.closest('#gate')) return; if (!e.target.closest('#monTbl')) compute(); saveDraftSoon(); });
+window.addEventListener('online', () => { updateNet(); flushQueue(); });
+window.addEventListener('offline', updateNet);
+setInterval(() => flushQueue(), 60000);
+
+restoring = true;
+$('hdDate').value = new Date().toISOString().slice(0, 10);
+compute();
+addMonRow({ min: 0 });
+restoring = false;
+checkDraft();
+renderLocal();
+initGate();
+updateNet();
+flushQueue();
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 </script>
 </body>
 </html>

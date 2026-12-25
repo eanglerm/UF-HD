@@ -1,11 +1,10 @@
-UF HD – หน้าเปิดแอปพร้อมไอคอน
+UF HD – แอปคำนวณ UF (เวอร์ชันเต็มบน GitHub Pages)
 ผู้ดูแลระบบ: นางวรัญญู แสงก่ำ
 
 ไฟล์ในโฟลเดอร์นี้
-- index.html            หน้าเปิดแอป (ต้องใส่ลิงก์เว็บแอปที่บรรทัด APP_URL)
-- manifest.webmanifest  ข้อมูลแอปสำหรับ Android
-- icon-180.png          ไอคอนสำหรับ iPhone
-- icon-192.png, icon-512.png, favicon-32.png  ไอคอนขนาดอื่น
+- index.html            ตัวแอป (ต้องใส่ลิงก์เว็บแอปที่บรรทัด API_URL)
+- sw.js                 ทำให้เปิดแอปได้แม้ไม่มีอินเทอร์เน็ต
+- manifest.webmanifest  ข้อมูลแอปสำหรับการเพิ่มบนหน้าจอโฮม
+- icon-*.png, favicon-32.png  ไอคอน
 
-อัปโหลดทุกไฟล์ขึ้น GitHub Pages ไว้ในที่เดียวกัน (ห้ามใส่ในโฟลเดอร์ย่อย)
-ลิงก์ที่ส่งให้เพื่อนใน LINE คือ https://ชื่อผู้ใช้.github.io/uf-hd/
+ลิงก์ที่ส่งให้เพื่อนใน LINE: https://eanglerm.github.io/UF-HD/?openExternalBrowser=1
