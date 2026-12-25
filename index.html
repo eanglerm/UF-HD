@@ -413,7 +413,7 @@
       <label class="f"><span><b>ปอดมีน้ำ</b></span>
         <select id="lungQ"><option value="0">ไม่มี</option><option value="1">มีบ้าง (crepitation หรือ CXR)</option><option value="2">มาก (ทั้งสองข้าง/B-lines กระจาย)</option></select></label>
       <label class="f"><span><b>PLR</b></span>
-        <select id="plr"><option value="na">ไม่ได้ทำ</option><option value="neg">ไม่ตอบสนอง</option><option value="pos">ตอบสนอง (CO/PP เพิ่ม ≥10%)</option></select></label>
+        <select id="plr"><option value="na">ไม่ได้ทำ</option><option value="neg">ไม่ตอบสนอง</option><option value="pos">ตอบสนอง: CO เพิ่ม &gt; 10%</option><option value="pospp">ตอบสนอง: PP เพิ่ม &gt; 12% (แม่นน้อยกว่า)</option></select></label>
     </div>
     <details class="more">
       <summary>ข้อมูลเพิ่มเติม (ไม่บังคับ) <span class="cnt"></span></summary>
@@ -469,6 +469,17 @@
         <label class="chk"><input type="checkbox" id="firstHd">ฟอกครั้งแรก/BUN สูงมาก</label>
         <label class="chk"><input type="checkbox" id="bleed">เสี่ยงเลือดออก</label>
       </div>
+      <div class="sub">ข้อมูลสำหรับงานวิจัย (ยังไม่นำมาคิดคะแนน)</div>
+      <div class="grid">
+        <label class="f"><span>แนวโน้ม NE ใน 6 ชม.</span>
+          <select id="neTrend"><option value="">ไม่ได้ใช้/ไม่ระบุ</option><option value="up">เพิ่มขึ้น</option><option value="same">คงที่</option><option value="down">ลดลง</option></select></label>
+        <label class="f"><span>Capillary refill (วินาที)</span><input type="number" id="crt" step="0.5" min="0"></label>
+        <label class="f"><span>SOFA score</span><input type="number" id="sofa" min="0" max="24"></label>
+      </div>
+      <div class="checks">
+        <label class="chk"><input type="checkbox" id="mottling">ผิวลาย (mottling)</label>
+        <label class="chk"><input type="checkbox" id="structHeart">AS รุนแรง / LVH รุนแรง / RV failure / น้ำในเยื่อหุ้มหัวใจ</label>
+      </div>
     </details>
     <div class="derived" id="hdDerived"></div>
   </section>
@@ -499,6 +510,39 @@
       <button class="btn-soft" onclick="saveMon()">บันทึกการติดตาม</button>
     </div>
     <div class="toast" id="monToast"></div>
+
+    <div class="outcome" id="outcomeBox">
+      <div class="sub" style="margin-top:22px">สรุปผลการฟอก (ข้อมูลวิจัย)</div>
+      <p class="hint" style="margin-top:0">กรอกเมื่อฟอกเสร็จ ใช้ทดสอบความแม่นยำของเกณฑ์ ความดันต่ำสุดคำนวณจากตารางติดตามด้านบน</p>
+      <div class="grid key">
+        <label class="f"><span><b>UF ที่แพทย์สั่ง (มล.)</b></span><input type="number" id="ufOrdered" inputmode="numeric"></label>
+        <label class="f"><span><b>UF ที่ดึงได้จริง (มล.)</b></span><input type="number" id="ufAchieved" inputmode="numeric"></label>
+        <label class="f"><span>ระยะเวลาฟอกจริง (ชม.)</span><input type="number" id="durActual" step="0.25" inputmode="decimal"></label>
+        <label class="f"><span>สารน้ำที่ให้แก้ความดันต่ำ (มล.)</span><input type="number" id="oxFluidMl" inputmode="numeric"></label>
+      </div>
+      <div class="sub">การจัดการระหว่างฟอก</div>
+      <div class="checks">
+        <label class="chk"><input type="checkbox" id="oxReduce" class="ox-int" data-label="ลดอัตรา UF">ลดอัตรา UF</label>
+        <label class="chk"><input type="checkbox" id="oxPause" class="ox-int" data-label="หยุด UF ชั่วคราว">หยุด UF ชั่วคราว</label>
+        <label class="chk"><input type="checkbox" id="oxFluid" class="ox-int" data-label="ให้ NSS/สารน้ำ">ให้ NSS / สารน้ำ</label>
+        <label class="chk"><input type="checkbox" id="oxPressor" class="ox-int" data-label="เริ่ม/เพิ่มยากระตุ้นความดัน">เริ่มหรือเพิ่มยากระตุ้นความดัน</label>
+        <label class="chk"><input type="checkbox" id="oxPosition" class="ox-int" data-label="จัดท่าศีรษะต่ำ">จัดท่าศีรษะต่ำ / ยกขา</label>
+        <label class="chk"><input type="checkbox" id="oxStop" class="ox-int" data-label="ยุติการฟอกก่อนกำหนด">ยุติการฟอกก่อนกำหนด</label>
+      </div>
+      <div class="sub">อาการ</div>
+      <div class="checks">
+        <label class="chk"><input type="checkbox" id="sxCramp" class="ox-sx" data-label="ตะคริว">ตะคริว</label>
+        <label class="chk"><input type="checkbox" id="sxNausea" class="ox-sx" data-label="คลื่นไส้/อาเจียน">คลื่นไส้ / อาเจียน</label>
+        <label class="chk"><input type="checkbox" id="sxNeuro" class="ox-sx" data-label="ความรู้สึกตัวลดลง/เจ็บหน้าอก">ความรู้สึกตัวลดลง / เจ็บหน้าอก</label>
+        <label class="chk"><input type="checkbox" id="sxArrhythmia" class="ox-sx" data-label="หัวใจเต้นผิดจังหวะใหม่">หัวใจเต้นผิดจังหวะใหม่</label>
+      </div>
+      <label class="f" style="margin-top:10px"><span>หมายเหตุ</span><input type="text" id="oxNote"></label>
+      <div class="derived" id="oxDerived"></div>
+      <div class="actions no-print" style="margin-top:12px">
+        <button class="btn-soft" onclick="saveOutcome()">บันทึกผลการฟอก</button>
+      </div>
+      <div class="toast" id="oxToast"></div>
+    </div>
   </section>
 
   <section class="step no-print">
@@ -556,6 +600,7 @@
       <button data-d="365" aria-pressed="false" onclick="setDays(365)">1 ปี</button>
     </div>
     <button class="btn-soft" onclick="loadDash()">รีเฟรช</button>
+    <button class="btn-soft" onclick="exportCsv()">ส่งออกข้อมูลวิจัย (CSV)</button>
     <span class="dash-note" id="dashNote" role="status" aria-live="polite"></span>
   </div>
 
@@ -573,6 +618,12 @@
       <p class="sub2">จำนวนครั้งที่ฟอก แยกตามระดับความเสี่ยง IDH</p>
       <div class="chart" id="chRisk"></div>
       <details class="tv"><summary>ดูเป็นตาราง</summary><div id="tvRisk"></div></details>
+    </div>
+
+    <div class="card wide">
+      <h3>ความแม่นยำของระดับความเสี่ยง</h3>
+      <p class="sub2" id="accSub">เทียบระดับความเสี่ยงที่แอปประเมิน กับการเกิดความดันต่ำระหว่างฟอกจริง (จากการฟอกที่บันทึกผลแล้ว)</p>
+      <div id="accBox"></div>
     </div>
 
     <div class="card wide">
@@ -619,6 +670,9 @@ const API_URL = (window.UF_CONFIG && window.UF_CONFIG.API_URL) || '';
 
 /* ===== เกณฑ์ปรับได้ – ให้ตรงกับแนวทางของหน่วยไตเทียม ===== */
 const CFG = {
+  version: 'เกณฑ์ v1 (25 ธ.ค. 2569)',   // เปลี่ยนทุกครั้งที่แก้เกณฑ์ เพื่อแยกข้อมูลวิจัยตามเวอร์ชัน
+  // นิยามความดันต่ำระหว่างฟอก (IDH) สำหรับงานวิจัย: เข้าเกณฑ์ความดันต่ำ และ มีการจัดการ
+  idhDef: { map: 65, sbp: 90, drop: 20 },
   // ระดับความเสี่ยง IDH → เพดานอัตรา UF (มล./กก./ชม.) และเพดานต่อรอบ (มล.)
   tiers: [
     { min: 0,  name: 'ต่ำ',     ufr: 8, cap: 2500, cls: 'ok'   },
@@ -711,7 +765,7 @@ function compute() {
   if (fo >= 10) { ov += 2; ovWhy.push('%FO ≥ 10%'); } else if (fo >= 5) { ov += 1; ovWhy.push('%FO 5–10%'); }
 
   const respWhy = [];
-  if (val('plr') === 'pos') respWhy.push('PLR ตอบสนอง');
+  if (val('plr') === 'pos') respWhy.push('PLR ตอบสนอง (CO)'); else if (val('plr') === 'pospp') respWhy.push('PLR ตอบสนอง (PP)');
   if (num('ivcDi') > 18) respWhy.push('IVC distensibility > 18%');
   if (cvp < 6) respWhy.push('CVP < 6');
   const responsive = respWhy.length > 0;
@@ -810,7 +864,7 @@ function compute() {
   if (remaining > 0 && !stop.length && !responsive) recs.push(`วางแผนดึงส่วนที่คงค้าง ${fmt(remaining)} มล. ในรอบถัดไป หรือเปลี่ยนเป็นการฟอกแบบช้าต่อเนื่อง`);
   recs.push('หลังฟอก ประเมินอาการ ภาวะน้ำเกิน และสมดุลน้ำใหม่ บันทึกเป็นฐานสำหรับรอบถัดไป');
 
-  R = { hn: val('hn'), name: val('pname'), bed: val('bed'), hdDate: val('hdDate'), age, sex, modality: val('modality'),
+  R = { scoreVersion: CFG.version, hn: val('hn'), name: val('pname'), bed: val('bed'), hdDate: val('hdDate'), age, sex, modality: val('modality'),
         duration: dur, weight: +fmt(wt, 1).replace(/,/g, '') || '', weightNote: wtNote, net: Math.round(net), insensible: Math.round(insens),
         fo: isFinite(fo) ? +fo.toFixed(1) : '', ovScore: ov, status: statusName, idhScore: s, tier: tier.name,
         map: isFinite(map) ? Math.round(map) : '', desired: Math.round(desired), final, rate: Math.round(rate), perKg: +perKg.toFixed(2),
@@ -833,6 +887,7 @@ function compute() {
 
   renderPlan(final, dur, wt, tier);
   evaluateMon();
+  updateOutcome();
 }
 
 function renderPlan(final, dur, wt, tier) {
@@ -930,6 +985,7 @@ function evaluateMon() {
     tr.querySelector('.m-alert').textContent = a.length ? 'หยุด UF/แจ้งแพทย์: ' + a.join(', ') : c.join(', ');
     tr.className = (a.length ? 'bad' : c.length ? 'caution' : '') + (tr.dataset.saved === '1' ? ' saved' : '');
   });
+  if (typeof updateOutcome === 'function' && R) updateOutcome();
 }
 
 function saveMon() {
@@ -947,6 +1003,54 @@ function saveMon() {
   trs.forEach(lockRow);
   saveDraftSoon();
   $('monToast').textContent = `บันทึกในเครื่องแล้ว ${rows.length} แถว` + syncHint();
+}
+
+/* ===== ผลการฟอก (ข้อมูลวิจัย) ===== */
+function outcomeData() {
+  const pre = R ? R.sbp : NaN;
+  let minSbp = NaN, minMap = NaN, maxUf = NaN;
+  document.querySelectorAll('#monTbl tbody tr').forEach(tr => {
+    const sbp = parseFloat(tr.querySelector('.m-sbp').value), dbp = parseFloat(tr.querySelector('.m-dbp').value), uf = parseFloat(tr.querySelector('.m-uf').value);
+    if (sbp > 0) minSbp = isFinite(minSbp) ? Math.min(minSbp, sbp) : sbp;
+    if (sbp > 0 && dbp > 0) { const m = (sbp + 2 * dbp) / 3; minMap = isFinite(minMap) ? Math.min(minMap, m) : m; }
+    if (uf >= 0) maxUf = isFinite(maxUf) ? Math.max(maxUf, uf) : uf;
+  });
+  const D = CFG.idhDef;
+  const maxDrop = pre > 0 && isFinite(minSbp) ? pre - minSbp : NaN;
+  const hypoWhy = [];
+  if (minMap < D.map) hypoWhy.push(`MAP ต่ำสุด ${fmt(minMap)} < ${D.map}`);
+  if (minSbp < D.sbp) hypoWhy.push(`SBP ต่ำสุด ${fmt(minSbp)} < ${D.sbp}`);
+  if (maxDrop >= D.drop) hypoWhy.push(`SBP ลดลง ${fmt(maxDrop)} ≥ ${D.drop}`);
+  const interventions = [...document.querySelectorAll('.ox-int:checked')].map(el => el.dataset.label);
+  const symptoms = [...document.querySelectorAll('.ox-sx:checked')].map(el => el.dataset.label);
+  const n = id => (val(id) === '' ? '' : num(id));
+  return { hypo: hypoWhy.length > 0, hypoWhy, interventions, symptoms, anyIntervention: interventions.length > 0,
+    idh: hypoWhy.length > 0 && interventions.length > 0, preSbp: pre > 0 ? pre : '', minSbp: isFinite(minSbp) ? minSbp : '',
+    minMap: isFinite(minMap) ? Math.round(minMap) : '', maxDrop: isFinite(maxDrop) ? maxDrop : '', maxUf,
+    ufOrdered: n('ufOrdered'), ufAchieved: n('ufAchieved'), durActual: n('durActual'), fluidMl: n('oxFluidMl'),
+    stopEarly: chk('oxStop'), note: val('oxNote') };
+}
+
+function updateOutcome() {
+  if (!$('oxDerived')) return;
+  const o = outcomeData();
+  $('ufOrdered').placeholder = R && R.final >= 0 ? 'แอปแนะนำ ' + fmt(R.final) : '';
+  $('ufAchieved').placeholder = isFinite(o.maxUf) ? 'จากตาราง ' + fmt(o.maxUf) : '';
+  $('oxDerived').innerHTML = `<span>SBP ก่อนฟอก <b>${fmt(o.preSbp)}</b></span><span>SBP ต่ำสุด <b>${fmt(o.minSbp)}</b></span>
+    <span>MAP ต่ำสุด <b>${fmt(o.minMap)}</b></span><span>SBP ลดลงสูงสุด <b>${fmt(o.maxDrop)}</b></span>
+    <span>ความดันต่ำระหว่างฟอกตามนิยาม: <b style="color:${o.idh ? 'var(--risk)' : 'var(--ok)'}">${o.idh ? 'ใช่' : 'ไม่ใช่'}</b>
+    ${o.hypo && !o.anyIntervention ? '(เข้าเกณฑ์ความดันต่ำ แต่ยังไม่ได้ติ๊กการจัดการ)' : o.hypoWhy.length ? '(' + o.hypoWhy.join(', ') + ')' : ''}</span>`;
+}
+
+function saveOutcome() {
+  if (!val('hn')) { $('oxToast').textContent = 'กรุณาระบุ HN ก่อนบันทึก'; return; }
+  if (!savedPlanId) { $('oxToast').textContent = 'ต้องกด "บันทึกแผน" ของรอบนี้ก่อน จึงจะบันทึกผลการฟอกได้'; return; }
+  if (val('ufAchieved') === '') { $('oxToast').textContent = 'กรุณากรอก UF ที่ดึงได้จริง'; $('ufAchieved').focus(); return; }
+  const o = outcomeData(); delete o.maxUf; delete o.hypoWhy;
+  Object.assign(o, { outcomeId: 'O-' + savedPlanId, planId: savedPlanId, hn: val('hn'), hdDate: val('hdDate'), scoreVersion: CFG.version });
+  enqueue('outcome', o, `ผลการฟอก ${o.idh ? '(มีความดันต่ำ)' : ''}`.trim());
+  saveDraftSoon();
+  $('oxToast').textContent = 'บันทึกผลการฟอกในเครื่องแล้ว (แก้แล้วกดบันทึกซ้ำได้ ระบบจะเขียนทับของเดิม)' + syncHint();
 }
 
 /* ===== บันทึก/ประวัติ ===== */
@@ -1058,14 +1162,14 @@ function flushQueue(manual) {
       lastSyncError = (res.failed && res.failed.length) ? res.failed[0].msg : '';
       renderLocal(); updateNet();
       if (done.size) {
-        ['planToast', 'monToast'].forEach(id => { if (/กำลังส่ง|จะส่ง|ไม่สำเร็จ/.test($(id).textContent)) $(id).textContent = $(id).textContent.replace(/ (กำลังส่งขึ้น Sheet…|จะส่งขึ้น Sheet เมื่อกลับมาออนไลน์|ยังส่งขึ้น Sheet ไม่สำเร็จ.*)$/, ' และส่งขึ้น Sheet แล้ว'); });
+        ['planToast', 'monToast', 'oxToast'].forEach(id => { if (/กำลังส่ง|จะส่ง|ไม่สำเร็จ/.test($(id).textContent)) $(id).textContent = $(id).textContent.replace(/ (กำลังส่งขึ้น Sheet…|จะส่งขึ้น Sheet เมื่อกลับมาออนไลน์|ยังส่งขึ้น Sheet ไม่สำเร็จ.*)$/, ' และส่งขึ้น Sheet แล้ว'); });
       }
     })
     .catch(e => {
       syncing = false;
       lastSyncError = e.message;
       updateNet();
-      ['planToast', 'monToast'].forEach(id => { $(id).textContent = $(id).textContent.replace(' กำลังส่งขึ้น Sheet…', ' ยังส่งขึ้น Sheet ไม่สำเร็จ ข้อมูลอยู่ในเครื่อง ระบบจะลองใหม่อัตโนมัติ'); });
+      ['planToast', 'monToast', 'oxToast'].forEach(id => { $(id).textContent = $(id).textContent.replace(' กำลังส่งขึ้น Sheet…', ' ยังส่งขึ้น Sheet ไม่สำเร็จ ข้อมูลอยู่ในเครื่อง ระบบจะลองใหม่อัตโนมัติ'); });
       if (e.code === 'PIN') handlePinError();
       else if (manual) alert('ยังส่งขึ้น Sheet ไม่สำเร็จ: ' + lastSyncError + '\nข้อมูลยังอยู่ในเครื่อง ระบบจะลองใหม่อัตโนมัติ');
     });
@@ -1331,7 +1435,66 @@ function renderDash(plans) {
       <td class="num">${p.remaining > 0 ? fmt(p.remaining) : '–'}</td><td class="num">${p.mon && p.mon.alerts ? fmt(p.mon.alerts) : '–'}</td><td>${esc(p.rec)}</td></tr>`).join('')}
     </tbody></table>${n > 40 ? `<p class="hint">แสดง 40 จาก ${fmt(n)} รายการ</p>` : ''}` : '<p class="empty">ยังไม่มีข้อมูลการฟอกในช่วงนี้</p>';
 
+  renderAccuracy(plans);
   if (trendHn) showTrend(trendHn, true);
+}
+
+/* AUC แบบ Mann–Whitney: โอกาสที่ครั้งที่เกิดความดันต่ำได้คะแนนสูงกว่าครั้งที่ไม่เกิด */
+function aucOf(pos, neg) {
+  if (!pos.length || !neg.length) return NaN;
+  let s = 0; pos.forEach(a => neg.forEach(b => { s += a > b ? 1 : a === b ? 0.5 : 0; }));
+  return s / (pos.length * neg.length);
+}
+
+function renderAccuracy(plans) {
+  const done = plans.filter(p => p.o);
+  const ev = done.filter(p => p.o.idh);
+  if (!done.length) {
+    $('accBox').innerHTML = '<p class="empty">ยังไม่มีการฟอกที่บันทึกผล ให้กรอก "สรุปผลการฟอก" ในหน้าคำนวณเมื่อฟอกเสร็จ</p>';
+    return;
+  }
+  const rows = RISK_ORDER.map(t => { const g = done.filter(p => p.tier === t), e = g.filter(p => p.o.idh).length;
+    return { label: t, n: g.length, e, value: g.length ? Math.round(e / g.length * 100) : 0 }; });
+  const auc = aucOf(ev.map(p => p.idh), done.filter(p => !p.o.idh).map(p => p.idh));
+  const ach = done.filter(p => p.o.ach !== null && p.final > 0);
+  const reached = ach.filter(p => p.o.ach >= p.final * 0.9).length;
+  const enough = ev.length >= 100;
+  $('accBox').innerHTML = `
+    <div class="kpis" style="margin-bottom:10px">
+      <div class="kpi"><div class="kpi-v">${fmt(done.length)}</div><div class="kpi-l">ครั้งที่มีผล</div><div class="kpi-s">จาก ${fmt(plans.length)} ครั้ง</div></div>
+      <div class="kpi"><div class="kpi-v">${fmt(ev.length)}</div><div class="kpi-l">เกิดความดันต่ำ</div><div class="kpi-s">${done.length ? fmt(ev.length / done.length * 100) + '%' : ''} ตามนิยาม</div></div>
+      <div class="kpi"><div class="kpi-v">${isFinite(auc) ? auc.toFixed(2) : '–'}</div><div class="kpi-l">AUC คะแนนเสี่ยง</div><div class="kpi-s">0.5 = เดาสุ่ม, ≥ 0.7 พอใช้, ≥ 0.8 ดี</div></div>
+      <div class="kpi"><div class="kpi-v">${ach.length ? fmt(reached / ach.length * 100) + '%' : '–'}</div><div class="kpi-l">ดึงได้ ≥ 90% ของ UF goal</div><div class="kpi-s">${fmt(reached)} จาก ${fmt(ach.length)} ครั้ง</div></div>
+    </div>
+    <p class="hint" style="margin:0 0 6px">ร้อยละที่เกิดความดันต่ำในแต่ละระดับความเสี่ยง ควรเพิ่มขึ้นจาก ต่ำ → สูงมาก</p>
+    <div class="chart" id="chAcc"></div>
+    ${simpleTable(['ระดับความเสี่ยง', 'ครั้งที่มีผล', 'เกิดความดันต่ำ', 'ร้อยละ'], rows.map(r => [r.label, fmt(r.n), fmt(r.e), r.n ? r.value + '%' : '–']))}
+    <p class="hint" style="color:${enough ? 'var(--muted)' : 'var(--warn)'}">${enough ? 'จำนวนเหตุการณ์ถึง 100 ครั้งแล้ว เหมาะสำหรับวิเคราะห์อย่างเป็นทางการ (ส่งออก CSV)'
+      : `ยังมีเหตุการณ์ความดันต่ำ ${fmt(ev.length)} ครั้ง ควรมีอย่างน้อยประมาณ 100 ครั้งก่อนสรุปผล ตัวเลขตอนนี้ยังเปลี่ยนแปลงได้มาก`}</p>`;
+  hbarChart($('chAcc'), rows.map(r => ({ label: r.label, value: r.value })), '%', 0);
+}
+
+async function exportCsv() {
+  if (!apiReady()) { $('dashNote').textContent = 'ยังไม่ได้เชื่อม Google Sheet'; return; }
+  if (!navigator.onLine) { $('dashNote').textContent = 'ต้องมีอินเทอร์เน็ตเพื่อส่งออกข้อมูล'; return; }
+  $('dashNote').textContent = 'กำลังเตรียมไฟล์…';
+  try {
+    const res = await api('export', { days: 3650 });
+    const d = new Date(), name = `uf-hd-research-${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}.csv`;
+    const blob = new Blob(['\ufeff' + res.csv], { type: 'text/csv;charset=utf-8' });
+    const file = new File([blob], name, { type: 'text/csv' });
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && /iPhone|iPad|Android/.test(navigator.userAgent)) {
+      await navigator.share({ files: [file], title: name });
+    } else {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    }
+    $('dashNote').textContent = 'ส่งออกแล้ว: ' + name + ' (ไม่มี HN ชื่อ เตียง และชื่อผู้บันทึก)';
+  } catch (e) {
+    if (e.code === 'PIN') { handlePinError(); return; }
+    if (e.name === 'AbortError') { $('dashNote').textContent = 'ยกเลิกการส่งออก'; return; }
+    $('dashNote').textContent = 'ส่งออกไม่สำเร็จ: ' + e.message;
+  }
 }
 
 function showTrend(hn, keepScroll) {
@@ -1407,21 +1570,21 @@ function columnChart(box, data, unit) {
 
 function hbarChart(box, rows, unit, total) {
   const W = Math.max(box.clientWidth, 260), rowH = 34, L = 72, R = 54, T = 4, H = T + rows.length * rowH + 4;
-  const max = Math.max(...rows.map(r => r.value), 1), pw = W - L - R, bh = 20;
+  const max = unit === '%' ? 100 : Math.max(...rows.map(r => r.value), 1), pw = W - L - R, bh = 20;
   let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="กราฟระดับความเสี่ยง">`;
   rows.forEach((r, i) => {
     const yc = T + i * rowH + rowH / 2, w = r.value / max * pw, y0 = yc - bh / 2, rr = Math.min(4, w);
     s += `<text x="${L - 10}" y="${yc + 4}" text-anchor="end" font-size="12.5" fill="var(--text-primary)">${esc(r.label)}</text>`;
     s += `<line x1="${L}" x2="${L}" y1="${y0 - 4}" y2="${y0 + bh + 4}" stroke="var(--lav-200)" stroke-width="1"/>`;
     if (r.value > 0) s += `<path d="M${L},${y0} H${L + w - rr} Q${L + w},${y0} ${L + w},${y0 + rr} V${y0 + bh - rr} Q${L + w},${y0 + bh} ${L + w - rr},${y0 + bh} H${L} Z" fill="var(--series-1)"/>`;
-    s += `<text x="${L + w + 8}" y="${yc + 4}" font-size="12" font-weight="600" fill="var(--text-primary)">${fmt(r.value)}</text>`;
+    s += `<text x="${L + w + 8}" y="${yc + 4}" font-size="12" font-weight="600" fill="var(--text-primary)">${fmt(r.value)}${unit === '%' ? '%' : ''}</text>`;
     s += `<rect class="hit" data-i="${i}" x="0" y="${T + i * rowH}" width="${W}" height="${rowH}" fill="transparent" tabindex="0"/>`;
   });
   s += '</svg>'; box.innerHTML = s;
   const svg = box.querySelector('svg');
   bindTips(box, svg, [...svg.querySelectorAll('.hit')].map(el => { const i = +el.dataset.i, r = rows[i];
     return { el, x: L + Math.max(r.value / max * pw, 0) / 2 + 30, y: T + i * rowH + 6,
-      html: `เสี่ยง${esc(r.label)}<br><b>${fmt(r.value)}</b> ${unit}${total ? ` (${fmt(r.value / total * 100)}%)` : ''}` }; }));
+      html: `เสี่ยง${esc(r.label)}<br><b>${fmt(r.value)}</b>${unit === '%' ? '%' : ' ' + unit}${total ? ` (${fmt(r.value / total * 100)}%)` : ''}` }; }));
 }
 
 function lineChart(box, xs, series, unit) {
