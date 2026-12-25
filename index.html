@@ -18,10 +18,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script>
-  /* ====== ผู้ดูแลระบบ: วางลิงก์เว็บแอป Apps Script (ที่ลงท้ายด้วย /exec) ระหว่างเครื่องหมาย ' ' ====== */
-  const API_URL = 'https://script.google.com/macros/s/AKfycbxV4Vi22NVsyy9epplwIIFwlFf-bVc1d33qLELmLJgPTtGbnZDHFTuhhaZNrTGlBUoF/exec';
-</script>
+<script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -180,6 +177,14 @@
   .btn-gate{background:var(--plum);color:#fff;font-size:1.05rem;padding:12px;border-radius:12px;margin-top:4px}
   .gate-msg{min-height:1.4em;color:var(--risk);font-size:.9rem;margin-top:8px}
   .who{font-size:.85rem;color:var(--muted);margin-top:10px}
+  details.more{margin-top:14px;border-top:1px dashed var(--lav-200);padding-top:10px}
+  details.more>summary{cursor:pointer;color:var(--lav-600);font-weight:600;font-size:.92rem;list-style:none;display:flex;gap:6px;align-items:center}
+  details.more>summary::-webkit-details-marker{display:none}
+  details.more>summary::before{content:"+";display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--lav-100);font-size:.9rem}
+  details.more[open]>summary::before{content:"−"}
+  details.more[open]>summary{margin-bottom:10px}
+  details.more .cnt{font-weight:500;color:var(--muted);font-size:.85rem}
+  .grid.key{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 </style>
 </head>
 <body>
@@ -256,151 +261,163 @@
 <div class="layout">
 <main>
 
-  <!-- 1 ข้อมูลผู้ป่วย -->
+  <!-- 1 ผู้ป่วยและน้ำหนัก -->
   <section class="step">
-    <div class="step-head"><div class="step-no">1</div><h2>ข้อมูลผู้ป่วยและการฟอก</h2></div>
-    <p class="step-why">อายุและเพศใช้ประมาณส่วนสูงและน้ำหนักในอุดมคติ ระยะเวลาฟอกใช้คำนวณอัตราดึงน้ำต่อชั่วโมง</p>
-    <div class="grid">
+    <div class="step-head"><div class="step-no">1</div><h2>ผู้ป่วยและน้ำหนัก</h2></div>
+    <p class="step-why">ชั่งไม่ได้ ให้ใส่ dry weight ล่าสุด ระบบจะเทียบกับน้ำหนักในอุดมคติแล้วใช้ค่าที่ต่ำกว่า</p>
+    <div class="grid key">
       <label class="f"><span><b>HN</b></span><input type="text" id="hn"></label>
-      <label class="f"><span>ชื่อ/ชื่อย่อ</span><input type="text" id="pname"></label>
-      <label class="f"><span>เตียง/หอผู้ป่วย</span><input type="text" id="bed"></label>
-      <label class="f"><span>วันที่ฟอก</span><input type="date" id="hdDate"></label>
       <label class="f"><span><b>อายุ (ปี)</b></span><input type="number" id="age" min="0" inputmode="decimal"></label>
       <label class="f"><span><b>เพศ</b></span>
         <select id="sex"><option value="M">ชาย</option><option value="F">หญิง</option></select></label>
-      <label class="f"><span><b>รูปแบบการฟอก</b></span>
-        <select id="modality">
-          <option value="IHD">IHD (ฟอกเลือดมาตรฐาน)</option>
-          <option value="SLED">SLED / PIRRT (ฟอกช้าต่อเนื่อง)</option>
-        </select></label>
-      <label class="f"><span><b>ระยะเวลาฟอก (ชม.)</b></span><input type="number" id="duration" value="4" min="1" step="0.5"></label>
-      <label class="f"><span>ชั่วโมงนับจากฟอกครั้งก่อน</span><input type="number" id="hoursSince" value="48" min="0"></label>
+      <label class="f"><span><b>น้ำหนักอ้างอิง (กก.)</b></span><input type="number" id="refWeight" step="0.1" inputmode="decimal"></label>
+      <label class="f"><span><b>ระยะเวลาฟอก (ชม.)</b></span><input type="number" id="duration" value="4" min="1" step="0.5" inputmode="decimal"></label>
     </div>
-  </section>
-
-  <!-- 2 น้ำหนัก -->
-  <section class="step">
-    <div class="step-head"><div class="step-no">2</div><h2>น้ำหนักอ้างอิง (เมื่อชั่งไม่ได้)</h2></div>
-    <p class="step-why">ระบบจะเลือกค่าที่ต่ำกว่าระหว่างน้ำหนักอ้างอิงกับน้ำหนักในอุดมคติ (IBW) เพื่อไม่ให้อัตราดึงน้ำต่อกิโลกรัมสูงเกินจริงในผู้ป่วยที่บวมหรืออ้วน</p>
-    <div class="grid">
-      <label class="f"><span>น้ำหนักอ้างอิงล่าสุด (กก.)</span><input type="number" id="refWeight" step="0.1"></label>
-      <label class="f"><span>ที่มาของน้ำหนัก</span>
-        <select id="refWeightSrc">
-          <option>Dry weight ล่าสุดก่อนป่วยหนัก</option>
-          <option>น้ำหนักแรกรับ</option>
-          <option>ชั่งด้วยเตียงชั่งน้ำหนัก</option>
-          <option>ข้อมูลจากญาติ/ประมาณ</option>
-        </select></label>
-      <label class="f"><span>ส่วนสูงที่วัดได้ (ซม.)</span><input type="number" id="height" step="0.5"></label>
-      <label class="f"><span>ความยาวเข่า – knee height (ซม.)</span><input type="number" id="kneeHeight" step="0.1"></label>
-    </div>
-    <p class="hint">วัด knee height ในท่านอนหงาย งอเข่าและข้อเท้า 90° จากฝ่าเท้าถึงผิวด้านหน้าของต้นขาเหนือกระดูกสะบ้า ใช้เมื่อวัดส่วนสูงโดยตรงไม่ได้</p>
+    <details class="more">
+      <summary>ข้อมูลเพิ่มเติม (ไม่บังคับ) <span class="cnt"></span></summary>
+      <div class="grid">
+        <label class="f"><span>ชื่อ/ชื่อย่อ</span><input type="text" id="pname"></label>
+        <label class="f"><span>เตียง/หอผู้ป่วย</span><input type="text" id="bed"></label>
+        <label class="f"><span>วันที่ฟอก</span><input type="date" id="hdDate"></label>
+        <label class="f"><span>รูปแบบการฟอก</span>
+          <select id="modality">
+            <option value="IHD">IHD (ฟอกเลือดมาตรฐาน)</option>
+            <option value="SLED">SLED / PIRRT (ฟอกช้าต่อเนื่อง)</option>
+          </select></label>
+        <label class="f"><span>ชั่วโมงนับจากฟอกครั้งก่อน</span><input type="number" id="hoursSince" value="48" min="0"></label>
+        <label class="f"><span>ที่มาของน้ำหนัก</span>
+          <select id="refWeightSrc">
+            <option>Dry weight ล่าสุดก่อนป่วยหนัก</option>
+            <option>น้ำหนักแรกรับ</option>
+            <option>ชั่งด้วยเตียงชั่งน้ำหนัก</option>
+            <option>ข้อมูลจากญาติ/ประมาณ</option>
+          </select></label>
+        <label class="f"><span>ส่วนสูง (ซม.)</span><input type="number" id="height" step="0.5"></label>
+        <label class="f"><span>ความยาวเข่า (ซม.)</span><input type="number" id="kneeHeight" step="0.1"></label>
+      </div>
+      <p class="hint">ไม่มีน้ำหนักอ้างอิง ให้ใส่ส่วนสูงหรือความยาวเข่า (นอนหงาย งอเข่าและข้อเท้า 90° วัดจากฝ่าเท้าถึงต้นขาเหนือกระดูกสะบ้า)</p>
+    </details>
     <div class="derived" id="wtDerived">กรอกน้ำหนักอ้างอิง หรือส่วนสูง/ความยาวเข่า อย่างน้อยหนึ่งค่า</div>
   </section>
 
-  <!-- 3 สมดุลน้ำ -->
+  <!-- 2 สมดุลน้ำ -->
   <section class="step">
-    <div class="step-head"><div class="step-no">3</div><h2>สมดุลน้ำเข้า–ออก ตั้งแต่ฟอกครั้งก่อน</h2></div>
-    <p class="step-why">ใช้แทนน้ำหนักที่เพิ่มขึ้นระหว่างรอบฟอก รวมสารน้ำทุกช่องทาง รวมถึงน้ำที่ใช้ผสมยาและ flush สาย</p>
-    <div class="sub">น้ำเข้า (มล.)</div>
-    <div class="grid">
-      <label class="f"><span>สารน้ำทางหลอดเลือด</span><input type="number" id="inIv" class="io-in"></label>
-      <label class="f"><span>ยาหยด/ยาฉีด (น้ำผสมยา)</span><input type="number" id="inDrug" class="io-in"></label>
-      <label class="f"><span>อาหารทางสาย/น้ำตาม</span><input type="number" id="inFeed" class="io-in"></label>
-      <label class="f"><span>เลือด/ส่วนประกอบเลือด/อัลบูมิน</span><input type="number" id="inBlood" class="io-in"></label>
-      <label class="f"><span>อื่น ๆ</span><input type="number" id="inOther" class="io-in"></label>
+    <div class="step-head"><div class="step-no">2</div><h2>สมดุลน้ำ</h2></div>
+    <p class="step-why">ยอดรวมตั้งแต่ฟอกครั้งก่อน ใช้แทนน้ำหนักที่เพิ่มขึ้น และน้ำที่จะให้ระหว่างฟอกต้องดึงออกเพิ่ม</p>
+    <div class="grid key">
+      <label class="f"><span><b>น้ำเข้ารวม (มล.)</b></span><input type="number" id="inQuick" inputmode="numeric" placeholder="IV ยา อาหาร เลือด"></label>
+      <label class="f"><span><b>น้ำออกรวม (มล.)</b></span><input type="number" id="outQuick" inputmode="numeric" placeholder="ปัสสาวะ ท่อระบาย ฯลฯ"></label>
+      <label class="f"><span><b>น้ำที่ให้ระหว่างฟอก (มล.)</b></span><input type="number" id="hdRinse" value="250" class="io-hd" inputmode="numeric"></label>
     </div>
-    <div class="sub">น้ำออก (มล.)</div>
-    <div class="grid">
-      <label class="f"><span>ปัสสาวะ</span><input type="number" id="outUrine" class="io-out"></label>
-      <label class="f"><span>ท่อระบาย/แผล</span><input type="number" id="outDrain" class="io-out"></label>
-      <label class="f"><span>สาย NG/อาเจียน</span><input type="number" id="outNg" class="io-out"></label>
-      <label class="f"><span>อุจจาระ/ถ่ายเหลว</span><input type="number" id="outStool" class="io-out"></label>
-      <label class="f"><span>อื่น ๆ</span><input type="number" id="outOther" class="io-out"></label>
-    </div>
-    <div class="sub">การสูญเสียที่มองไม่เห็นและน้ำเกินสะสม</div>
-    <div class="grid">
-      <label class="f"><span>ไข้สูงสุด (°C)</span><input type="number" id="tmax" step="0.1" value="37"></label>
-      <label class="f"><span>Insensible loss กำหนดเอง (มล.)</span><input type="number" id="insOverride" placeholder="ว่าง = คำนวณอัตโนมัติ"></label>
-      <label class="f"><span>สมดุลน้ำสะสมตั้งแต่แรกรับ (มล.)</span><input type="number" id="cumBalance"></label>
-    </div>
+    <p class="hint" style="margin:6px 0 0">น้ำที่ให้ระหว่างฟอก = NSS rinse back (ปกติ 250) + ยาหรืออาหารที่จะให้ระหว่างฟอก</p>
+    <details class="more">
+      <summary>แยกรายการ / ไข้ / สมดุลน้ำสะสม <span class="cnt"></span></summary>
+      <p class="hint" style="margin-top:0">ถ้ากรอกแยกรายการ ระบบจะใช้ผลรวมแยกรายการแทนช่องรวมด้านบน</p>
+      <div class="sub">น้ำเข้า (มล.)</div>
+      <div class="grid">
+        <label class="f"><span>สารน้ำทางหลอดเลือด</span><input type="number" id="inIv" class="io-in"></label>
+        <label class="f"><span>ยาหยด/ยาฉีด (น้ำผสมยา)</span><input type="number" id="inDrug" class="io-in"></label>
+        <label class="f"><span>อาหารทางสาย/น้ำตาม</span><input type="number" id="inFeed" class="io-in"></label>
+        <label class="f"><span>เลือด/อัลบูมิน</span><input type="number" id="inBlood" class="io-in"></label>
+        <label class="f"><span>อื่น ๆ</span><input type="number" id="inOther" class="io-in"></label>
+      </div>
+      <div class="sub">น้ำออก (มล.)</div>
+      <div class="grid">
+        <label class="f"><span>ปัสสาวะ</span><input type="number" id="outUrine" class="io-out"></label>
+        <label class="f"><span>ท่อระบาย/แผล</span><input type="number" id="outDrain" class="io-out"></label>
+        <label class="f"><span>สาย NG/อาเจียน</span><input type="number" id="outNg" class="io-out"></label>
+        <label class="f"><span>อุจจาระ/ถ่ายเหลว</span><input type="number" id="outStool" class="io-out"></label>
+        <label class="f"><span>อื่น ๆ</span><input type="number" id="outOther" class="io-out"></label>
+      </div>
+      <div class="sub">อื่น ๆ</div>
+      <div class="grid">
+        <label class="f"><span>ไข้สูงสุด (°C)</span><input type="number" id="tmax" step="0.1" value="37"></label>
+        <label class="f"><span>Insensible loss กำหนดเอง (มล.)</span><input type="number" id="insOverride" placeholder="ว่าง = คำนวณเอง"></label>
+        <label class="f"><span>สมดุลน้ำสะสมตั้งแต่แรกรับ (มล.)</span><input type="number" id="cumBalance"></label>
+        <label class="f"><span>ยาระหว่างฟอกเพิ่ม (มล.)</span><input type="number" id="hdDrug" class="io-hd"></label>
+        <label class="f"><span>อาหารทางสายระหว่างฟอก (มล.)</span><input type="number" id="hdFeed" class="io-hd"></label>
+        <label class="f"><span>เลือด/อัลบูมินระหว่างฟอก (มล.)</span><input type="number" id="hdBlood" class="io-hd"></label>
+        <label class="f"><span>ดึงเพิ่มตามแพทย์สั่ง (มล.)</span><input type="number" id="docExtra"></label>
+        <label class="f"><span>รูปแบบอัตรา UF</span>
+          <select id="profile"><option value="flat">คงที่ตลอดการฟอก</option><option value="slow">เริ่มช้าในชั่วโมงแรก</option></select></label>
+      </div>
+    </details>
     <div class="derived" id="ioDerived"></div>
   </section>
 
-  <!-- 4 ภาวะน้ำ -->
+  <!-- 3 ภาวะน้ำเกิน -->
   <section class="step">
-    <div class="step-head"><div class="step-no">4</div><h2>ประเมินภาวะน้ำเกินทางคลินิก</h2></div>
-    <p class="step-why">ยืนยันว่ามีน้ำเกินจริงก่อนดึงน้ำ ถ้าผู้ป่วยยังตอบสนองต่อสารน้ำ (PLR บวก หรือ IVC แปรผันมาก) ระบบจะไม่แนะนำให้ดึงน้ำ</p>
-    <div class="grid">
-      <label class="f"><span>อาการบวม</span>
-        <select id="edema"><option value="0">ไม่บวม</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+ / บวมทั้งตัว</option></select></label>
-      <label class="f"><span>Lung ultrasound B-lines</span>
-        <select id="blines"><option value="na">ไม่ได้ตรวจ</option><option value="0">ไม่พบ/เล็กน้อย</option><option value="1">บางตำแหน่ง</option><option value="2">กระจายทั้งสองข้าง</option></select></label>
-      <label class="f"><span>FiO₂ (%)</span><input type="number" id="fio2" value="40"></label>
-      <label class="f"><span>PEEP (cmH₂O)</span><input type="number" id="peep" value="5"></label>
-      <label class="f"><span>SpO₂ (%)</span><input type="number" id="spo2"></label>
-      <label class="f"><span>CVP (mmHg) ถ้ามี</span><input type="number" id="cvp"></label>
-      <label class="f"><span>IVC distensibility index (%)</span><input type="number" id="ivcDi" placeholder="ผู้ป่วยใช้เครื่องช่วยหายใจ"></label>
-      <label class="f"><span>Passive leg raise (PLR)</span>
+    <div class="step-head"><div class="step-no">3</div><h2>ภาวะน้ำเกิน</h2></div>
+    <p class="step-why">ยืนยันว่ามีน้ำเกินจริงก่อนดึง ถ้า PLR ตอบสนอง ระบบจะไม่แนะนำให้ดึงน้ำ</p>
+    <div class="grid key">
+      <label class="f"><span><b>อาการบวม</b></span>
+        <select id="edema"><option value="0">ไม่บวม</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+ / ทั้งตัว</option></select></label>
+      <label class="f"><span><b>ปอดมีน้ำ</b></span>
+        <select id="lungQ"><option value="0">ไม่มี</option><option value="1">มีบ้าง (crepitation หรือ CXR)</option><option value="2">มาก (ทั้งสองข้าง/B-lines กระจาย)</option></select></label>
+      <label class="f"><span><b>PLR</b></span>
         <select id="plr"><option value="na">ไม่ได้ทำ</option><option value="neg">ไม่ตอบสนอง</option><option value="pos">ตอบสนอง (CO/PP เพิ่ม ≥10%)</option></select></label>
     </div>
-    <div class="checks">
-      <label class="chk"><input type="checkbox" id="crackles">ฟังปอดมี crepitation</label>
-      <label class="chk"><input type="checkbox" id="cxr">ภาพรังสีทรวงอกมีน้ำเกิน/น้ำในเยื่อหุ้มปอด</label>
-    </div>
+    <details class="more">
+      <summary>ข้อมูลเพิ่มเติม (ไม่บังคับ) <span class="cnt"></span></summary>
+      <div class="grid">
+        <label class="f"><span>Lung ultrasound B-lines</span>
+          <select id="blines"><option value="na">ไม่ได้ตรวจ</option><option value="0">ไม่พบ/เล็กน้อย</option><option value="1">บางตำแหน่ง</option><option value="2">กระจายทั้งสองข้าง</option></select></label>
+        <label class="f"><span>FiO₂ (%)</span><input type="number" id="fio2" value="40"></label>
+        <label class="f"><span>PEEP (cmH₂O)</span><input type="number" id="peep" value="5"></label>
+        <label class="f"><span>SpO₂ (%)</span><input type="number" id="spo2"></label>
+        <label class="f"><span>CVP (mmHg)</span><input type="number" id="cvp"></label>
+        <label class="f"><span>IVC distensibility (%)</span><input type="number" id="ivcDi"></label>
+      </div>
+      <div class="checks">
+        <label class="chk"><input type="checkbox" id="crackles">ฟังปอดมี crepitation</label>
+        <label class="chk"><input type="checkbox" id="cxr">CXR มีน้ำเกิน/น้ำในเยื่อหุ้มปอด</label>
+      </div>
+    </details>
     <div class="derived" id="ovDerived"></div>
   </section>
 
-  <!-- 5 ความเสี่ยง -->
+  <!-- 4 ความดันและโรคร่วม -->
   <section class="step">
-    <div class="step-head"><div class="step-no">5</div><h2>ระบบไหลเวียนและโรคร่วม</h2></div>
-    <p class="step-why">ใช้คำนวณคะแนนเสี่ยงความดันโลหิตต่ำระหว่างฟอก (IDH) เพื่อกำหนดเพดานอัตราดึงน้ำ</p>
-    <div class="grid">
-      <label class="f"><span><b>SBP ก่อนฟอก</b></span><input type="number" id="sbp"></label>
-      <label class="f"><span><b>DBP ก่อนฟอก</b></span><input type="number" id="dbp"></label>
-      <label class="f"><span>ชีพจร (ครั้ง/นาที)</span><input type="number" id="hr"></label>
-      <label class="f"><span>จังหวะหัวใจ</span>
-        <select id="rhythm"><option value="sinus">Sinus</option><option value="af">AF คุมอัตราได้</option><option value="new">หัวใจเต้นผิดจังหวะใหม่/คุมไม่ได้</option></select></label>
-      <label class="f"><span>Norepinephrine (mcg/kg/min)</span><input type="number" id="ne" value="0" step="0.01" min="0"></label>
-      <label class="f"><span>Lactate (mmol/L)</span><input type="number" id="lactate" step="0.1"></label>
-      <label class="f"><span>Albumin (g/dL)</span><input type="number" id="albumin" step="0.1"></label>
-      <label class="f"><span>Hb (g/dL)</span><input type="number" id="hb" step="0.1"></label>
-      <label class="f"><span>K⁺ (mmol/L)</span><input type="number" id="k" step="0.1"></label>
+    <div class="step-head"><div class="step-no">4</div><h2>ความดันและโรคร่วม</h2></div>
+    <p class="step-why">ใช้คิดคะแนนเสี่ยงความดันต่ำระหว่างฟอก (IDH) เพื่อกำหนดเพดานอัตราดึงน้ำ</p>
+    <div class="grid key">
+      <label class="f"><span><b>SBP ก่อนฟอก</b></span><input type="number" id="sbp" inputmode="numeric"></label>
+      <label class="f"><span><b>DBP ก่อนฟอก</b></span><input type="number" id="dbp" inputmode="numeric"></label>
+      <label class="f"><span><b>Norepinephrine</b> (mcg/kg/min)</span><input type="number" id="ne" value="0" step="0.01" min="0" inputmode="decimal"></label>
+      <label class="f"><span><b>Albumin</b> (g/dL)</span><input type="number" id="albumin" step="0.1" inputmode="decimal"></label>
+      <label class="f"><span><b>Lactate</b> (mmol/L)</span><input type="number" id="lactate" step="0.1" inputmode="decimal"></label>
     </div>
     <div class="checks">
-      <label class="chk"><input type="checkbox" id="otherPressor">ใช้ยากระตุ้นความดันตัวอื่นร่วม</label>
-      <label class="chk"><input type="checkbox" id="inotrope">ใช้ยาเพิ่มการบีบตัวหัวใจ</label>
-      <label class="chk"><input type="checkbox" id="vent" checked>ใส่ท่อช่วยหายใจ/เครื่องช่วยหายใจ</label>
-      <label class="chk"><input type="checkbox" id="sepsis">ติดเชื้อในกระแสเลือด/sepsis</label>
-      <label class="chk"><input type="checkbox" id="hf">หัวใจล้มเหลว หรือ EF &lt; 40%</label>
-      <label class="chk"><input type="checkbox" id="cad">โรคหลอดเลือดหัวใจ</label>
-      <label class="chk"><input type="checkbox" id="dm">เบาหวาน</label>
-      <label class="chk"><input type="checkbox" id="cirrhosis">ตับแข็ง</label>
+      <label class="chk"><input type="checkbox" id="vent" checked>ใส่เครื่องช่วยหายใจ</label>
+      <label class="chk"><input type="checkbox" id="sepsis">Sepsis</label>
+      <label class="chk"><input type="checkbox" id="hf">หัวใจล้มเหลว / EF &lt; 40%</label>
       <label class="chk"><input type="checkbox" id="priorIdh">เคยความดันต่ำระหว่างฟอก</label>
-      <label class="chk"><input type="checkbox" id="firstHd">ฟอกครั้งแรก/BUN สูงมาก</label>
-      <label class="chk"><input type="checkbox" id="bleed">เสี่ยงเลือดออก</label>
     </div>
+    <details class="more">
+      <summary>ข้อมูลเพิ่มเติม (ไม่บังคับ แต่ช่วยให้แม่นขึ้น) <span class="cnt"></span></summary>
+      <div class="grid">
+        <label class="f"><span>ชีพจร (ครั้ง/นาที)</span><input type="number" id="hr"></label>
+        <label class="f"><span>จังหวะหัวใจ</span>
+          <select id="rhythm"><option value="sinus">Sinus</option><option value="af">AF คุมอัตราได้</option><option value="new">ผิดจังหวะใหม่/คุมไม่ได้</option></select></label>
+        <label class="f"><span>Hb (g/dL)</span><input type="number" id="hb" step="0.1"></label>
+        <label class="f"><span>K⁺ (mmol/L)</span><input type="number" id="k" step="0.1"></label>
+      </div>
+      <div class="checks">
+        <label class="chk"><input type="checkbox" id="otherPressor">ยากระตุ้นความดันตัวอื่นร่วม</label>
+        <label class="chk"><input type="checkbox" id="inotrope">ยาเพิ่มการบีบตัวหัวใจ</label>
+        <label class="chk"><input type="checkbox" id="cad">โรคหลอดเลือดหัวใจ</label>
+        <label class="chk"><input type="checkbox" id="dm">เบาหวาน</label>
+        <label class="chk"><input type="checkbox" id="cirrhosis">ตับแข็ง</label>
+        <label class="chk"><input type="checkbox" id="firstHd">ฟอกครั้งแรก/BUN สูงมาก</label>
+        <label class="chk"><input type="checkbox" id="bleed">เสี่ยงเลือดออก</label>
+      </div>
+    </details>
     <div class="derived" id="hdDerived"></div>
-  </section>
-
-  <!-- 6 น้ำเข้าระหว่างฟอก -->
-  <section class="step">
-    <div class="step-head"><div class="step-no">6</div><h2>น้ำที่จะได้รับระหว่างฟอก</h2></div>
-    <p class="step-why">ต้องดึงออกเพิ่มจากส่วนที่เกิน เพื่อไม่ให้สมดุลน้ำเป็นบวกหลังฟอก</p>
-    <div class="grid">
-      <label class="f"><span>NSS rinse back / prime (มล.)</span><input type="number" id="hdRinse" value="250" class="io-hd"></label>
-      <label class="f"><span>ยา/ยาปฏิชีวนะระหว่างฟอก (มล.)</span><input type="number" id="hdDrug" class="io-hd"></label>
-      <label class="f"><span>อาหารทางสายระหว่างฟอก (มล.)</span><input type="number" id="hdFeed" class="io-hd"></label>
-      <label class="f"><span>เลือด/อัลบูมินที่วางแผนให้ (มล.)</span><input type="number" id="hdBlood" class="io-hd"></label>
-      <label class="f"><span>เป้าหมายดึงเพิ่มตามแพทย์สั่ง (มล.)</span><input type="number" id="docExtra"></label>
-      <label class="f"><span>รูปแบบอัตรา UF</span>
-        <select id="profile"><option value="flat">คงที่ตลอดการฟอก</option><option value="slow">เริ่มช้าในชั่วโมงแรก</option></select></label>
-    </div>
   </section>
 
   <!-- 7 แผน -->
   <section class="step">
-    <div class="step-head"><div class="step-no">7</div><h2>แผนรายชั่วโมงและข้อแนะนำ</h2></div>
+    <div class="step-head"><div class="step-no">5</div><h2>แผนรายชั่วโมงและข้อแนะนำ</h2></div>
     <div class="tbl"><table id="planTbl"><thead><tr><th>ชั่วโมงที่</th><th class="num">UF rate (มล./ชม.)</th><th class="num">มล./กก./ชม.</th><th class="num">UF สะสมตามแผน (มล.)</th></tr></thead><tbody></tbody></table></div>
     <div class="sub">ข้อแนะนำเพื่อป้องกันภาวะแทรกซ้อน</div>
     <ul class="recs" id="recs"></ul>
@@ -414,7 +431,7 @@
 
   <!-- 8 ติดตาม -->
   <section class="step">
-    <div class="step-head"><div class="step-no">8</div><h2>ติดตามระหว่างฟอก</h2></div>
+    <div class="step-head"><div class="step-no">6</div><h2>ติดตามระหว่างฟอก</h2></div>
     <p class="step-why">บันทึกทุก 15 นาทีในชั่วโมงแรก แล้วทุก 15–30 นาทีตามระดับความเสี่ยง แถวจะเปลี่ยนสีเมื่อเข้าเกณฑ์เฝ้าระวัง</p>
     <div class="tbl"><table class="mon" id="monTbl">
       <thead><tr><th>เวลา</th><th>นาทีที่</th><th>SBP</th><th>DBP</th><th class="num">MAP</th><th>HR</th><th>SpO₂</th><th>UF สะสม</th><th class="num">ตามแผน</th><th>การแจ้งเตือน</th><th>การจัดการ</th><th></th></tr></thead>
@@ -427,7 +444,7 @@
   </section>
 
   <section class="step no-print">
-    <div class="step-head"><div class="step-no">9</div><h2>ประวัติแผน UF ของผู้ป่วย</h2></div>
+    <div class="step-head"><div class="step-no">7</div><h2>ประวัติแผน UF ของผู้ป่วย</h2></div>
     <div class="actions"><button class="btn-soft" onclick="loadHistory()">แสดงประวัติของ HN นี้</button></div>
     <div class="tbl" id="histBox" style="margin-top:10px"></div>
     <div class="sub">บันทึกในเครื่องนี้</div>
@@ -486,6 +503,9 @@
 </div>
 
 <script>
+/* ลิงก์ Apps Script อยู่ในไฟล์ config.js */
+const API_URL = (window.UF_CONFIG && window.UF_CONFIG.API_URL) || '';
+
 /* ===== เกณฑ์ปรับได้ – ให้ตรงกับแนวทางของหน่วยไตเทียม ===== */
 const CFG = {
   // ระดับความเสี่ยง IDH → เพดานอัตรา UF (มล./กก./ชม.) และเพดานต่อรอบ (มล.)
@@ -543,7 +563,12 @@ function compute() {
 
   /* ---------- สมดุลน้ำ ---------- */
   const hrs = num('hoursSince') >= 0 ? num('hoursSince') : 0;
-  const inTotal = sumIds('io-in'), outTotal = sumIds('io-out');
+  const inDetail = sumIds('io-in'), outDetail = sumIds('io-out');
+  const inTotal = inDetail > 0 ? inDetail : (num('inQuick') || 0);
+  const outTotal = outDetail > 0 ? outDetail : (num('outQuick') || 0);
+  $('inQuick').placeholder = inDetail > 0 ? 'ใช้ผลรวมแยกรายการ ' + fmt(inDetail) : 'IV ยา อาหาร เลือด';
+  $('outQuick').placeholder = outDetail > 0 ? 'ใช้ผลรวมแยกรายการ ' + fmt(outDetail) : 'ปัสสาวะ ท่อระบาย ฯลฯ';
+  $('inQuick').disabled = inDetail > 0; $('outQuick').disabled = outDetail > 0;
   const tmax = num('tmax');
   let insens = wt > 0 ? CFG.insensiblePerKgDay * wt * hrs / 24 : 0;
   if (tmax > 37) insens *= 1 + CFG.feverPctPerC / 100 * (tmax - 37);
@@ -561,9 +586,13 @@ function compute() {
   let ov = 0; const ovWhy = [];
   const edema = +val('edema');
   if (edema >= 3) { ov += 2; ovWhy.push('บวม ' + edema + '+'); } else if (edema >= 1) { ov += 1; ovWhy.push('บวม ' + edema + '+'); }
-  if (chk('crackles')) { ov += 1; ovWhy.push('crepitation'); }
-  if (chk('cxr')) { ov += 1; ovWhy.push('CXR น้ำเกิน'); }
-  if (val('blines') === '2') { ov += 2; ovWhy.push('B-lines กระจาย'); } else if (val('blines') === '1') { ov += 1; ovWhy.push('B-lines บางตำแหน่ง'); }
+  let lungD = 0; const lungWhy = [];
+  if (chk('crackles')) { lungD += 1; lungWhy.push('crepitation'); }
+  if (chk('cxr')) { lungD += 1; lungWhy.push('CXR น้ำเกิน'); }
+  if (val('blines') === '2') { lungD += 2; lungWhy.push('B-lines กระจาย'); } else if (val('blines') === '1') { lungD += 1; lungWhy.push('B-lines บางตำแหน่ง'); }
+  const lungQ = { '0': 0, '1': 1, '2': 3 }[val('lungQ')] || 0;
+  if (lungD >= lungQ && lungD > 0) { ov += lungD; ovWhy.push(...lungWhy); }
+  else if (lungQ > 0) { ov += lungQ; ovWhy.push(val('lungQ') === '2' ? 'ปอดมีน้ำมาก' : 'ปอดมีน้ำบ้าง'); }
   const fio2 = num('fio2'), spo2 = num('spo2'), peep = num('peep');
   if (fio2 >= 50 || spo2 < 92) { ov += 1; ovWhy.push('ต้องใช้ออกซิเจนสูง'); }
   const cvp = num('cvp');
@@ -641,6 +670,7 @@ function compute() {
   if (!(wt > 0)) alerts.push(['risk', 'ยังไม่มีน้ำหนักสำหรับคำนวณ กรุณากรอกน้ำหนักอ้างอิงหรือความยาวเข่า']);
   if (!(dur > 0)) alerts.push(['risk', 'กรุณาระบุระยะเวลาฟอก']);
   if (!(sbp > 0 && dbp > 0)) alerts.push(['warn', 'ยังไม่ได้กรอกความดันโลหิตก่อนฟอก']);
+  if (!(alb > 0) || !(lac >= 0 && val('lactate') !== '')) alerts.push(['info', 'ยังไม่ได้กรอก Albumin หรือ Lactate ถ้ามีผลแล็บ ควรกรอก เพราะมีผลกับระดับความเสี่ยงและเกณฑ์งดดึงน้ำ']);
   if (stop.length) alerts.push(['risk', 'ไม่แนะนำให้ดึงน้ำ/พิจารณาเลื่อน IHD: ' + stop.join(', ') + ' – ปรึกษาอายุรแพทย์โรคไตเรื่อง CRRT']);
   if (responsive) alerts.push(['risk', 'ผู้ป่วยยังตอบสนองต่อสารน้ำ การดึงน้ำเสี่ยงความดันตก ตั้ง UF = 0 หรือเท่ากับน้ำที่ได้รับระหว่างฟอกเฉพาะเมื่อแพทย์เห็นชอบ']);
   if (!responsive && ov === 0 && !stop.length) alerts.push(['info', 'ไม่พบหลักฐานน้ำเกิน ตั้ง UF เท่ากับน้ำที่จะได้รับระหว่างฟอก (net even)']);
@@ -1054,6 +1084,7 @@ function restoreDraft() {
   restoring = false;
   $('draftBar').classList.remove('show');
   compute();
+  updateMoreCounts();
 }
 
 function discardDraft() {
@@ -1076,6 +1107,22 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => { if (e.target.closest('#gate')) return; if (!e.target.closest('#monTbl')) compute(); saveDraftSoon(); });
 window.addEventListener('online', () => { updateNet(); flushQueue(); });
 window.addEventListener('offline', updateNet);
+
+function changed(el) {
+  if (el.type === 'checkbox') return el.checked !== el.defaultChecked;
+  if (el.tagName === 'SELECT') { const d = [...el.options].findIndex(o => o.defaultSelected); return el.selectedIndex !== (d < 0 ? 0 : d); }
+  return el.value !== el.defaultValue && el.value !== '';
+}
+function updateMoreCounts() {
+  document.querySelectorAll('details.more').forEach(d => {
+    const n = [...d.querySelectorAll('input,select')].filter(el => el.id !== 'hdDate' && changed(el)).length;
+    d.querySelector('.cnt').textContent = n ? `(กรอกแล้ว ${n} ช่อง)` : '';
+  });
+}
+document.addEventListener('input', updateMoreCounts);
+document.addEventListener('change', updateMoreCounts);
+window.addEventListener('beforeprint', () => document.querySelectorAll('details.more').forEach(d => { d.dataset.wasOpen = d.open; d.open = true; }));
+window.addEventListener('afterprint', () => document.querySelectorAll('details.more').forEach(d => { d.open = d.dataset.wasOpen === 'true'; }));
 setInterval(() => flushQueue(), 60000);
 
 restoring = true;
