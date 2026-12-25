@@ -1,6 +1,6 @@
 /* UF HD – เก็บหน้าแอปไว้ในเครื่อง เพื่อให้เปิดได้แม้ไม่มีอินเทอร์เน็ต
    เมื่อแก้ไข index.html ให้เปลี่ยนเลขเวอร์ชันด้านล่าง (เช่น v2 → v3) */
-const CACHE = 'uf-hd-v4';
+const CACHE = 'uf-hd-v5';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest',
   './icon-180.png', './icon-192.png', './icon-512.png', './favicon-32.png'];
 

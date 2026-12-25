@@ -177,6 +177,59 @@
   .btn-gate{background:var(--plum);color:#fff;font-size:1.05rem;padding:12px;border-radius:12px;margin-top:4px}
   .gate-msg{min-height:1.4em;color:var(--risk);font-size:.9rem;margin-top:8px}
   .who{font-size:.85rem;color:var(--muted);margin-top:10px}
+  /* แท็บ */
+  .tabs{display:flex;gap:6px;background:#fff;border:1px solid var(--lav-200);border-radius:14px;padding:4px;margin:0 0 18px;max-width:420px}
+  .tabs button{flex:1;background:transparent;color:var(--muted);padding:9px 10px;border-radius:10px;font-weight:600}
+  .tabs button[aria-selected="true"]{background:var(--plum);color:#fff}
+  body.dash .layout, body.dash .draft{display:none!important}
+  #dash[hidden]{display:none}
+
+  /* แดชบอร์ด */
+  .viz-root{--surface-1:#ffffff;--text-primary:#2E2840;--text-secondary:#6E6887;--grid:#EEE7F8;
+    --series-1:#7B64B3;--series-2:#00a888}
+  .dash-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+  .seg{display:inline-flex;background:#fff;border:1px solid var(--lav-200);border-radius:12px;padding:3px}
+  .seg button{background:transparent;color:var(--muted);padding:6px 12px;border-radius:9px;font-size:.9rem}
+  .seg button[aria-pressed="true"]{background:var(--lav-100);color:var(--plum);font-weight:600}
+  .dash-note{font-size:.85rem;color:var(--muted)}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 16px}
+  .kpi-v{font-size:1.9rem;font-weight:700;color:var(--plum);line-height:1.1;font-variant-numeric:tabular-nums}
+  .kpi-l{font-weight:600;color:var(--ink);margin-top:4px;font-size:.95rem}
+  .kpi-s{font-size:.8rem;color:var(--muted)}
+  .dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  @media (max-width:860px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:16px 18px;min-width:0;overflow:hidden}
+  .card h3{font-size:1.02rem;margin-bottom:2px}
+  .card .sub2{font-size:.82rem;color:var(--muted);margin:0 0 10px}
+  .card.wide{grid-column:1/-1}
+  .chart{position:relative;width:100%;min-height:60px}
+  .chart svg{display:block;width:100%;overflow:visible}
+  .chart text{font-family:'Mali','Leelawadee UI','Tahoma',sans-serif}
+  .tip{position:absolute;pointer-events:none;background:var(--plum);color:#fff;border-radius:10px;padding:7px 10px;font-size:.82rem;
+    line-height:1.45;white-space:nowrap;transform:translate(-50%,calc(-100% - 10px));z-index:5;box-shadow:0 4px 12px rgba(63,52,97,.18)}
+  .tip[hidden]{display:none}
+  .tip b{font-weight:700}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--text-secondary);margin:4px 0 6px}
+  .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+  details.tv{margin-top:8px;font-size:.85rem}
+  details.tv summary{cursor:pointer;color:var(--lav-600)}
+  details.tv table{margin-top:6px}
+  .watch{display:flex;flex-direction:column;gap:10px}
+  .w-item{border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+  .w-item .w-main{min-width:0}
+  .w-item .w-hn{font-weight:600;color:var(--plum)}
+  .w-item .w-meta{font-size:.82rem;color:var(--muted)}
+  .w-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .w-tags span{font-size:.78rem;padding:1px 9px;border-radius:12px;background:var(--warn-bg);color:var(--warn)}
+  .w-tags span.risk{background:var(--risk-bg);color:var(--risk)}
+  tr.click{cursor:pointer}
+  tr.click:hover td{background:var(--lav-50)}
+  .trend-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px}
+  .trend-bar .f{flex:0 1 200px}
+  .empty{color:var(--muted);font-size:.9rem;padding:8px 0}
+  @media print{.tabs,.dash-bar .seg,.dash-bar button,.tip{display:none!important}}
+
   details.more{margin-top:14px;border-top:1px dashed var(--lav-200);padding-top:10px}
   details.more>summary{cursor:pointer;color:var(--lav-600);font-weight:600;font-size:.92rem;list-style:none;display:flex;gap:6px;align-items:center}
   details.more>summary::-webkit-details-marker{display:none}
@@ -252,13 +305,18 @@
   <div class="disclaimer">เครื่องมือนี้ช่วยตัดสินใจเท่านั้น เกณฑ์ทุกค่าปรับได้ใน <b>CFG</b> ของโค้ด ต้องตรวจสอบกับแนวทางของหน่วยไตเทียมและยืนยันโดยแพทย์ผู้รักษาทุกครั้ง</div>
 </header>
 
+<nav class="tabs no-print" role="tablist" aria-label="เลือกหน้า">
+  <button role="tab" id="tabCalc" aria-selected="true" aria-controls="calcView" onclick="showTab('calc')">คำนวณ UF</button>
+  <button role="tab" id="tabDash" aria-selected="false" aria-controls="dash" onclick="showTab('dash')">แดชบอร์ด</button>
+</nav>
+
 <div class="draft" id="draftBar" role="region" aria-label="ข้อมูลที่กรอกค้างไว้">
   <p id="draftText"></p>
   <button class="btn-soft" onclick="restoreDraft()">กู้คืนข้อมูล</button>
   <button class="btn-soft" onclick="discardDraft()">เริ่มใหม่</button>
 </div>
 
-<div class="layout">
+<div class="layout" id="calcView" role="tabpanel" aria-labelledby="tabCalc">
 <main>
 
   <!-- 1 ผู้ป่วยและน้ำหนัก -->
@@ -488,6 +546,59 @@
   </div>
 </aside>
 </div>
+
+<section id="dash" class="viz-root" role="tabpanel" aria-labelledby="tabDash" hidden>
+  <div class="dash-bar">
+    <div class="seg" id="dashDays" role="group" aria-label="ช่วงเวลา">
+      <button data-d="7" aria-pressed="false" onclick="setDays(7)">7 วัน</button>
+      <button data-d="30" aria-pressed="true" onclick="setDays(30)">30 วัน</button>
+      <button data-d="90" aria-pressed="false" onclick="setDays(90)">90 วัน</button>
+      <button data-d="365" aria-pressed="false" onclick="setDays(365)">1 ปี</button>
+    </div>
+    <button class="btn-soft" onclick="loadDash()">รีเฟรช</button>
+    <span class="dash-note" id="dashNote" role="status" aria-live="polite"></span>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="dgrid">
+    <div class="card">
+      <h3>จำนวนครั้งที่ฟอก</h3>
+      <p class="sub2" id="perSub">ต่อวัน</p>
+      <div class="chart" id="chPer"></div>
+      <details class="tv"><summary>ดูเป็นตาราง</summary><div id="tvPer"></div></details>
+    </div>
+    <div class="card">
+      <h3>ระดับความเสี่ยงความดันต่ำระหว่างฟอก</h3>
+      <p class="sub2">จำนวนครั้งที่ฟอก แยกตามระดับความเสี่ยง IDH</p>
+      <div class="chart" id="chRisk"></div>
+      <details class="tv"><summary>ดูเป็นตาราง</summary><div id="tvRisk"></div></details>
+    </div>
+
+    <div class="card wide">
+      <h3>ผู้ป่วยที่ต้องติดตาม</h3>
+      <p class="sub2">ดูจากการฟอกครั้งล่าสุดของแต่ละคน: ดึงน้ำไม่หมด งดดึงน้ำ ยังตอบสนองต่อสารน้ำ เสี่ยงสูงมาก หรือมีแจ้งเตือนหยุด UF</p>
+      <div class="watch" id="watch"></div>
+    </div>
+
+    <div class="card wide">
+      <h3>แนวโน้มรายผู้ป่วย</h3>
+      <p class="sub2">UF goal ที่ตั้ง เทียบกับสมดุลน้ำสุทธิก่อนฟอก ในแต่ละครั้ง (มล.)</p>
+      <div class="trend-bar">
+        <label class="f"><span>HN</span><input type="text" id="trendHn" onkeydown="if(event.key==='Enter')showTrend(this.value.trim())"></label>
+        <button class="btn-soft" onclick="showTrend($('trendHn').value.trim())">แสดงแนวโน้ม</button>
+      </div>
+      <div id="trendBox"><p class="empty">ใส่ HN หรือแตะรายชื่อผู้ป่วยในตารางด้านล่าง</p></div>
+    </div>
+
+    <div class="card wide">
+      <h3>รายการฟอกล่าสุด</h3>
+      <p class="sub2">แตะแถวเพื่อดูแนวโน้มของผู้ป่วยคนนั้น</p>
+      <div class="tbl" id="recent"></div>
+    </div>
+  </div>
+  <p class="hint" id="dashPending" style="margin-top:12px"></p>
+</section>
 
 <footer class="foot">
   โปรแกรมคำนวณ UF สำหรับผู้ป่วยฟอกเลือดด้วยเครื่องไตเทียม<br>ผู้ดูแลระบบ <b>นางวรัญญู แสงก่ำ</b>
@@ -1098,6 +1209,264 @@ function resetForm() {
   location.reload();
 }
 
+/* ===== แดชบอร์ด ===== */
+const KEY_DASH = 'ufp.dash';
+let dashDays = 30, dashData = null, trendHn = '';
+const RISK_ORDER = ['ต่ำ', 'ปานกลาง', 'สูง', 'สูงมาก'];
+const TH_MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const pad2 = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const parseYmd = s => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+const thDate = s => { const d = parseYmd(s); return d ? `${d.getDate()}/${d.getMonth() + 1}/${String(d.getFullYear() + 543).slice(2)}` : ''; };
+const sessDate = p => p.hd || (p.t || '').slice(0, 10);
+
+function showTab(name) {
+  const dash = name === 'dash';
+  document.body.classList.toggle('dash', dash);
+  $('tabCalc').setAttribute('aria-selected', String(!dash));
+  $('tabDash').setAttribute('aria-selected', String(dash));
+  $('dash').hidden = !dash;
+  try { history.replaceState(null, '', dash ? '#dash' : location.pathname + location.search); } catch (e) {}
+  if (dash) { window.scrollTo(0, 0); if (!dashData) loadDash(); else renderDash(dashData); }
+}
+
+function setDays(d) {
+  dashDays = d;
+  document.querySelectorAll('#dashDays button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.d === d)));
+  loadDash();
+}
+
+function loadDash() {
+  const pend = store.get(KEY_ITEMS, []).filter(i => i.status === 'pending' && i.type === 'plan').length;
+  $('dashPending').textContent = pend ? `มีแผนอีก ${pend} รายการในเครื่องนี้ที่ยังไม่ได้ส่งขึ้น Sheet จึงยังไม่รวมในแดชบอร์ด` : '';
+  const cached = store.get(KEY_DASH, null);
+  const useCache = why => {
+    if (cached && cached.days === dashDays) { $('dashNote').textContent = why + ' แสดงข้อมูลเมื่อ ' + cached.at; renderDash(cached.plans); }
+    else { $('dashNote').textContent = why; renderDash([]); }
+  };
+  if (!apiReady()) { $('dashNote').textContent = 'ยังไม่ได้เชื่อม Google Sheet (ผู้ดูแลระบบต้องใส่ลิงก์ใน config.js)'; renderDash([]); return; }
+  if (!getAuth()) { showGate(); return; }
+  if (!navigator.onLine) { useCache('ออฟไลน์อยู่'); return; }
+  $('dashNote').textContent = 'กำลังโหลดข้อมูลจาก Sheet…';
+  api('dashboard', { days: dashDays })
+    .then(res => {
+      const at = new Date().toLocaleString('th-TH');
+      store.set(KEY_DASH, { days: dashDays, at, plans: res.plans || [] });
+      $('dashNote').textContent = 'อัปเดตเมื่อ ' + at;
+      renderDash(res.plans || []);
+    })
+    .catch(e => { if (e.code === 'PIN') { handlePinError(); return; } useCache('โหลดไม่สำเร็จ (' + e.message + ')'); });
+}
+
+function renderDash(plans) {
+  dashData = plans;
+  const n = plans.length;
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN;
+  const finals = plans.map(p => p.final).filter(v => v !== null && isFinite(v));
+  const perKg = plans.map(p => p.perKg).filter(v => v !== null && isFinite(v) && v > 0);
+  const high = plans.filter(p => p.tier === 'สูง' || p.tier === 'สูงมาก').length;
+  const alertSess = plans.filter(p => p.mon && p.mon.alerts > 0).length;
+  const kpis = [
+    [fmt(n), 'ครั้งที่ฟอก', dashDays === 365 ? '1 ปีล่าสุด' : `${dashDays} วันล่าสุด`],
+    [fmt(new Set(plans.map(p => p.hn)).size), 'ผู้ป่วย', 'คน'],
+    [fmt(avg(finals)), 'UF goal เฉลี่ย', 'มล. ต่อครั้ง'],
+    [fmt(avg(perKg), 1), 'อัตราดึงน้ำเฉลี่ย', 'มล./กก./ชม.'],
+    [n ? fmt(high / n * 100) + '%' : '–', 'เสี่ยงสูงขึ้นไป', `${fmt(high)} จาก ${fmt(n)} ครั้ง`],
+    [fmt(alertSess), 'มีแจ้งเตือนหยุด UF', 'ครั้งที่ฟอก']
+  ];
+  $('kpis').innerHTML = kpis.map(k => `<div class="kpi"><div class="kpi-v">${k[0]}</div><div class="kpi-l">${k[1]}</div><div class="kpi-s">${k[2]}</div></div>`).join('');
+
+  // จำนวนครั้งต่อวัน/สัปดาห์/เดือน
+  const unit = dashDays <= 30 ? 'day' : dashDays <= 90 ? 'week' : 'month';
+  $('perSub').textContent = { day: 'ต่อวัน', week: 'ต่อสัปดาห์ (เริ่มวันจันทร์)', month: 'ต่อเดือน' }[unit];
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const keyOf = d => {
+    if (unit === 'day') return ymd(d);
+    if (unit === 'week') { const w = new Date(d); w.setDate(w.getDate() - ((w.getDay() + 6) % 7)); return ymd(w); }
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
+  };
+  const buckets = [];
+  if (unit === 'month') { for (let i = 11; i >= 0; i--) { const d = new Date(today.getFullYear(), today.getMonth() - i, 1); buckets.push({ key: keyOf(d), d }); } }
+  else { const step = unit === 'day' ? 1 : 7, count = unit === 'day' ? dashDays : 13;
+    for (let i = count - 1; i >= 0; i--) { const d = new Date(today); d.setDate(d.getDate() - i * step); const k = keyOf(d); if (!buckets.some(b => b.key === k)) buckets.push({ key: k, d: parseYmd(k) || d }); } }
+  const counts = {}; plans.forEach(p => { const d = parseYmd(sessDate(p)); if (d) { const k = keyOf(d); counts[k] = (counts[k] || 0) + 1; } });
+  const perData = buckets.map(b => ({
+    label: unit === 'month' ? TH_MON[b.d.getMonth()] : `${b.d.getDate()}/${b.d.getMonth() + 1}`,
+    full: unit === 'month' ? `${TH_MON[b.d.getMonth()]} ${b.d.getFullYear() + 543}` : (unit === 'week' ? 'สัปดาห์เริ่ม ' : '') + thDate(ymd(b.d)),
+    value: counts[b.key] || 0
+  }));
+  columnChart($('chPer'), perData, 'ครั้ง');
+  $('tvPer').innerHTML = simpleTable(['ช่วงเวลา', 'จำนวนครั้ง'], perData.map(r => [r.full, fmt(r.value)]));
+
+  // ระดับความเสี่ยง
+  const riskRows = RISK_ORDER.map(t => ({ label: t, value: plans.filter(p => p.tier === t).length }));
+  hbarChart($('chRisk'), riskRows, 'ครั้ง', n);
+  $('tvRisk').innerHTML = simpleTable(['ระดับความเสี่ยง', 'จำนวนครั้ง', 'ร้อยละ'], riskRows.map(r => [r.label, fmt(r.value), n ? fmt(r.value / n * 100) + '%' : '–']));
+
+  // ผู้ป่วยที่ต้องติดตาม (ครั้งล่าสุดของแต่ละคน)
+  const latest = new Map();
+  plans.forEach(p => { const c = latest.get(p.hn); if (!c || p.t > c.t) latest.set(p.hn, p); });
+  const watch = [...latest.values()].map(p => {
+    const r = [];
+    if (p.stop) r.push(['risk', 'งดดึงน้ำ: ' + p.stop]);
+    if (p.status === 'ยังตอบสนองต่อสารน้ำ') r.push(['risk', 'ยังตอบสนองต่อสารน้ำ']);
+    if (p.mon && p.mon.alerts) r.push(['risk', `แจ้งเตือนหยุด UF ${p.mon.alerts} ครั้ง`]);
+    if (p.tier === 'สูงมาก') r.push(['risk', 'เสี่ยงความดันต่ำสูงมาก']);
+    if (p.remaining > 0) r.push(['warn', `คงค้าง ${fmt(p.remaining)} มล.`]);
+    return { p, r };
+  }).filter(x => x.r.length).sort((a, b) => b.r.length - a.r.length || (a.p.t < b.p.t ? 1 : -1));
+  $('watch').innerHTML = watch.length ? watch.slice(0, 30).map(({ p, r }) => `
+    <div class="w-item"><div class="w-main">
+      <div class="w-hn">HN ${esc(p.hn)}${p.name ? ' · ' + esc(p.name) : ''}</div>
+      <div class="w-meta">${p.bed ? 'เตียง ' + esc(p.bed) + ' · ' : ''}ฟอกล่าสุด ${esc(thDate(sessDate(p)))} · UF goal ${fmt(p.final)} มล. · เสี่ยง${esc(p.tier)}</div>
+      <div class="w-tags">${r.map(x => `<span class="${x[0]}">${esc(x[1])}</span>`).join('')}</div>
+    </div><button class="btn-soft" data-hn="${esc(p.hn)}" onclick="showTrend(this.dataset.hn)">ดูแนวโน้ม</button></div>`).join('')
+    : '<p class="empty">ไม่มีผู้ป่วยที่ต้องติดตามในช่วงนี้</p>';
+
+  // รายการฟอกล่าสุด
+  $('recent').innerHTML = n ? `<table><thead><tr><th>วันที่</th><th>HN</th><th>ชื่อ</th><th>เตียง</th><th class="num">UF goal</th><th class="num">มล./กก./ชม.</th><th>เสี่ยง</th><th class="num">คงค้าง</th><th class="num">แจ้งเตือน</th><th>ผู้บันทึก</th></tr></thead><tbody>
+    ${plans.slice(0, 40).map(p => `<tr class="click" data-hn="${esc(p.hn)}" onclick="showTrend(this.dataset.hn)" tabindex="0" onkeydown="if(event.key==='Enter')showTrend(this.dataset.hn)">
+      <td>${esc(thDate(sessDate(p)))}</td><td>${esc(p.hn)}</td><td>${esc(p.name)}</td><td>${esc(p.bed)}</td>
+      <td class="num">${fmt(p.final)}</td><td class="num">${fmt(p.perKg, 1)}</td><td>${esc(p.tier)}</td>
+      <td class="num">${p.remaining > 0 ? fmt(p.remaining) : '–'}</td><td class="num">${p.mon && p.mon.alerts ? fmt(p.mon.alerts) : '–'}</td><td>${esc(p.rec)}</td></tr>`).join('')}
+    </tbody></table>${n > 40 ? `<p class="hint">แสดง 40 จาก ${fmt(n)} รายการ</p>` : ''}` : '<p class="empty">ยังไม่มีข้อมูลการฟอกในช่วงนี้</p>';
+
+  if (trendHn) showTrend(trendHn, true);
+}
+
+function showTrend(hn, keepScroll) {
+  if (!hn) return;
+  trendHn = hn; $('trendHn').value = hn;
+  const list = (dashData || []).filter(p => p.hn === hn).sort((a, b) => (a.t < b.t ? -1 : 1));
+  if (!list.length) {
+    $('trendBox').innerHTML = `<p class="empty">ไม่พบการฟอกของ HN ${esc(hn)} ในช่วงเวลานี้ ลองเลือกช่วง 90 วันหรือ 1 ปี</p>`;
+  } else {
+    const xs = list.map(p => thDate(sessDate(p)));
+    $('trendBox').innerHTML = `<div class="legend"><span><i style="background:var(--series-1)"></i>UF goal ที่ตั้ง</span><span><i style="background:var(--series-2)"></i>สมดุลน้ำสุทธิก่อนฟอก</span></div>
+      <div class="chart" id="chTrend"></div>
+      <details class="tv" open><summary>ดูเป็นตาราง</summary>${simpleTable(['วันที่', 'UF goal (มล.)', 'สมดุลน้ำ (มล.)', 'มล./กก./ชม.', 'เสี่ยง', 'คงค้าง (มล.)', 'SBP ต่ำสุดระหว่างฟอก'],
+        list.map(p => [thDate(sessDate(p)), fmt(p.final), fmt(p.net), fmt(p.perKg, 1), p.tier, p.remaining > 0 ? fmt(p.remaining) : '–', p.mon && p.mon.minSbp ? fmt(p.mon.minSbp) : '–']))}</details>`;
+    lineChart($('chTrend'), xs, [
+      { name: 'UF goal', color: 'var(--series-1)', values: list.map(p => p.final) },
+      { name: 'สมดุลน้ำ', color: 'var(--series-2)', values: list.map(p => p.net) }
+    ], 'มล.');
+  }
+  if (!keepScroll) $('trendBox').closest('.card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function simpleTable(head, rows) {
+  return `<div class="tbl"><table><thead><tr>${head.map((h, i) => `<th${i ? ' class="num"' : ''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>
+    ${rows.map(r => `<tr>${r.map((c, i) => `<td${i ? ' class="num"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ----- กราฟ SVG (ไม่ต้องใช้อินเทอร์เน็ต) ----- */
+function niceMax(v) {
+  if (!(v > 0)) return 4;
+  const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+}
+function ticksFor(min, max) { const out = [], step = (max - min) / 4; for (let i = 0; i <= 4; i++) out.push(min + step * i); return out; }
+function tipEl(box) { let t = box.querySelector('.tip'); if (!t) { t = document.createElement('div'); t.className = 'tip'; t.hidden = true; box.appendChild(t); } return t; }
+function showTip(box, x, y, html) { const t = tipEl(box); t.innerHTML = html; t.hidden = false;
+  const w = box.clientWidth; t.style.left = Math.min(Math.max(x, 70), w - 70) + 'px'; t.style.top = y + 'px'; }
+function hideTip(box) { const t = box.querySelector('.tip'); if (t) t.hidden = true; }
+function bindTips(box, svg, items) {
+  // items: [{el, x, y, html}]
+  items.forEach(it => {
+    const on = () => showTip(box, it.x, it.y, it.html);
+    it.el.addEventListener('pointerenter', on); it.el.addEventListener('pointerdown', on);
+    it.el.addEventListener('focus', on); it.el.addEventListener('blur', () => hideTip(box));
+  });
+  svg.addEventListener('pointerleave', () => hideTip(box));
+}
+
+function columnChart(box, data, unit) {
+  const W = Math.max(box.clientWidth, 260), H = 200, L = 34, R = 8, T = 18, B = 26;
+  const max = Math.ceil(Math.max(4, niceMax(Math.max(...data.map(d => d.value), 0))) / 4) * 4, pw = W - L - R, ph = H - T - B;
+  const band = pw / data.length, bw = Math.min(24, Math.max(3, band - 2));
+  const y = v => T + ph - v / max * ph;
+  const every = Math.ceil(data.length / Math.max(1, Math.floor(pw / 44)));
+  const maxV = Math.max(...data.map(d => d.value));
+  const maxI = maxV > 0 ? data.map(d => d.value).lastIndexOf(maxV) : -1;
+  let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="กราฟจำนวนครั้งที่ฟอก">`;
+  ticksFor(0, max).forEach(t => { s += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)" stroke-width="1"/>
+    <text x="${L - 6}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="var(--text-secondary)">${fmt(t, t % 1 ? 1 : 0)}</text>`; });
+  data.forEach((d, i) => {
+    const cx = L + band * i + band / 2, x0 = cx - bw / 2, h = d.value / max * ph, top = T + ph - h, r = Math.min(4, bw / 2, h);
+    if (d.value > 0) s += `<path d="M${x0},${T + ph} V${top + r} Q${x0},${top} ${x0 + r},${top} H${x0 + bw - r} Q${x0 + bw},${top} ${x0 + bw},${top + r} V${T + ph} Z" fill="var(--series-1)"/>`;
+    if (i === maxI) s += `<text x="${cx}" y="${top - 5}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--text-primary)">${fmt(d.value)}</text>`;
+    if (i % every === 0) s += `<text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">${esc(d.label)}</text>`;
+    s += `<rect class="hit" data-i="${i}" x="${L + band * i}" y="${T}" width="${band}" height="${ph}" fill="transparent" tabindex="0"/>`;
+  });
+  s += `<line x1="${L}" x2="${W - R}" y1="${T + ph}" y2="${T + ph}" stroke="var(--lav-200)" stroke-width="1"/></svg>`;
+  box.innerHTML = s;
+  const svg = box.querySelector('svg');
+  bindTips(box, svg, [...svg.querySelectorAll('.hit')].map(el => { const i = +el.dataset.i, d = data[i];
+    return { el, x: L + band * i + band / 2, y: y(d.value), html: `${esc(d.full)}<br><b>${fmt(d.value)}</b> ${unit}` }; }));
+}
+
+function hbarChart(box, rows, unit, total) {
+  const W = Math.max(box.clientWidth, 260), rowH = 34, L = 72, R = 54, T = 4, H = T + rows.length * rowH + 4;
+  const max = Math.max(...rows.map(r => r.value), 1), pw = W - L - R, bh = 20;
+  let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="กราฟระดับความเสี่ยง">`;
+  rows.forEach((r, i) => {
+    const yc = T + i * rowH + rowH / 2, w = r.value / max * pw, y0 = yc - bh / 2, rr = Math.min(4, w);
+    s += `<text x="${L - 10}" y="${yc + 4}" text-anchor="end" font-size="12.5" fill="var(--text-primary)">${esc(r.label)}</text>`;
+    s += `<line x1="${L}" x2="${L}" y1="${y0 - 4}" y2="${y0 + bh + 4}" stroke="var(--lav-200)" stroke-width="1"/>`;
+    if (r.value > 0) s += `<path d="M${L},${y0} H${L + w - rr} Q${L + w},${y0} ${L + w},${y0 + rr} V${y0 + bh - rr} Q${L + w},${y0 + bh} ${L + w - rr},${y0 + bh} H${L} Z" fill="var(--series-1)"/>`;
+    s += `<text x="${L + w + 8}" y="${yc + 4}" font-size="12" font-weight="600" fill="var(--text-primary)">${fmt(r.value)}</text>`;
+    s += `<rect class="hit" data-i="${i}" x="0" y="${T + i * rowH}" width="${W}" height="${rowH}" fill="transparent" tabindex="0"/>`;
+  });
+  s += '</svg>'; box.innerHTML = s;
+  const svg = box.querySelector('svg');
+  bindTips(box, svg, [...svg.querySelectorAll('.hit')].map(el => { const i = +el.dataset.i, r = rows[i];
+    return { el, x: L + Math.max(r.value / max * pw, 0) / 2 + 30, y: T + i * rowH + 6,
+      html: `เสี่ยง${esc(r.label)}<br><b>${fmt(r.value)}</b> ${unit}${total ? ` (${fmt(r.value / total * 100)}%)` : ''}` }; }));
+}
+
+function lineChart(box, xs, series, unit) {
+  const W = Math.max(box.clientWidth, 260), H = 230, L = 48, R = 64, T = 16, B = 28;
+  const all = series.flatMap(s => s.values).filter(v => v !== null && isFinite(v));
+  let lo = Math.min(0, ...all), hi = niceMax(Math.max(...all, 1));
+  if (lo < 0) lo = -niceMax(-lo);
+  const pw = W - L - R, ph = H - T - B, n = xs.length;
+  const x = i => n === 1 ? L + pw / 2 : L + pw * i / (n - 1), y = v => T + ph - (v - lo) / (hi - lo) * ph;
+  const every = Math.ceil(n / Math.max(1, Math.floor(pw / 56)));
+  let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="กราฟแนวโน้ม">`;
+  ticksFor(lo, hi).forEach(t => { s += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="${t === 0 ? 'var(--lav-200)' : 'var(--grid)'}" stroke-width="1"/>
+    <text x="${L - 6}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="var(--text-secondary)">${fmt(t)}</text>`; });
+  xs.forEach((lab, i) => { if (i % every === 0 || i === n - 1) s += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">${esc(lab)}</text>`; });
+  s += `<line class="cross" x1="0" x2="0" y1="${T}" y2="${T + ph}" stroke="var(--lav-400)" stroke-width="1" visibility="hidden"/>`;
+  const ends = [];
+  series.forEach(se => {
+    const pts = se.values.map((v, i) => v === null || !isFinite(v) ? null : [x(i), y(v)]);
+    let d = '', pen = false;
+    pts.forEach(p => { if (!p) { pen = false; return; } d += (pen ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1); pen = true; });
+    if (d) s += `<path d="${d}" fill="none" stroke="${se.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    pts.forEach(p => { if (p) s += `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${se.color}" stroke="var(--surface-1)" stroke-width="2"/>`; });
+    let li = -1; se.values.forEach((v, i) => { if (v !== null && isFinite(v)) li = i; });
+    if (li >= 0) ends.push({ y: y(se.values[li]), x: x(li), text: fmt(se.values[li]), color: se.color });
+  });
+  ends.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
+  ends.forEach(e => { s += `<text x="${e.x + 8}" y="${e.y + 4}" font-size="11.5" font-weight="600" fill="var(--text-primary)">${e.text}</text>`; });
+  s += `<rect class="hitall" x="${L - 10}" y="${T}" width="${pw + 20}" height="${ph}" fill="transparent"/></svg>`;
+  box.innerHTML = s;
+  const svg = box.querySelector('svg'), cross = svg.querySelector('.cross'), hit = svg.querySelector('.hitall');
+  const move = ev => {
+    const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
+    const i = n === 1 ? 0 : Math.max(0, Math.min(n - 1, Math.round((px - L) / pw * (n - 1))));
+    cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('visibility', 'visible');
+    const vals = series.map(se => `${esc(se.name)} <b>${fmt(se.values[i])}</b> ${unit}`).join('<br>');
+    showTip(box, x(i) * r.width / W, T + 4, `${esc(xs[i])}<br>${vals}`);
+  };
+  hit.addEventListener('pointermove', move); hit.addEventListener('pointerdown', move);
+  svg.addEventListener('pointerleave', () => { cross.setAttribute('visibility', 'hidden'); hideTip(box); });
+}
+
+let dashResize = null;
+window.addEventListener('resize', () => { clearTimeout(dashResize); dashResize = setTimeout(() => { if (!$('dash').hidden && dashData) renderDash(dashData); }, 200); });
+
 /* ===== เริ่มต้น ===== */
 document.addEventListener('input', e => {
   if (e.target.closest('#gate')) return;
@@ -1133,6 +1502,7 @@ restoring = false;
 checkDraft();
 renderLocal();
 initGate();
+if (location.hash === '#dash') showTab('dash');
 updateNet();
 flushQueue();
 if ('serviceWorker' in navigator && window.isSecureContext) {
