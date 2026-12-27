@@ -181,7 +181,27 @@
   .tabs{display:flex;gap:6px;background:#fff;border:1px solid var(--lav-200);border-radius:14px;padding:4px;margin:0 0 18px;max-width:420px}
   .tabs button{flex:1;background:transparent;color:var(--muted);padding:9px 10px;border-radius:10px;font-weight:600}
   .tabs button[aria-selected="true"]{background:var(--plum);color:#fff}
-  body.dash .layout, body.dash .draft{display:none!important}
+  body.dash .layout, body.dash .draft, body.dash .sess{display:none!important}
+  .sess{background:#fff;border:1px solid var(--lav-200);border-radius:var(--r-lg);padding:12px 14px;margin-bottom:16px}
+  .sess[hidden]{display:none}
+  .sess-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .sess-head h2{font-size:1rem}
+  .sess-list{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 6px;scroll-snap-type:x proximity}
+  .sess-item{position:relative;flex:0 0 auto;min-width:150px;max-width:220px;text-align:left;background:var(--lav-50);
+    border:1px solid var(--lav-200);border-radius:12px;padding:8px 30px 8px 10px;color:var(--ink);scroll-snap-align:start;font-weight:400}
+  .sess-item[aria-current="true"]{background:#fff;border-color:var(--plum);box-shadow:inset 0 0 0 1px var(--plum)}
+  .sess-item b{display:block;color:var(--plum);font-weight:600}
+  .sess-item small{display:block;color:var(--muted);font-size:.78rem;line-height:1.4}
+  .sess-item .st{display:inline-block;margin-top:4px;font-size:.74rem;font-weight:600;padding:0 8px;border-radius:10px}
+  .st.open{background:var(--warn-bg);color:var(--warn)} .st.done{background:var(--ok-bg);color:var(--ok)}
+  .sess-x{position:absolute;top:4px;right:4px;width:24px;height:24px;padding:0;border-radius:50%;background:transparent;color:var(--muted);font-size:1rem;line-height:1}
+  .sess-x:hover{background:var(--lav-100)}
+  dialog.dlg{border:0;border-radius:20px;padding:0;width:calc(100% - 24px);max-width:540px;max-height:92vh;color:var(--ink);background:#fff}
+  dialog.dlg::backdrop{background:rgba(63,52,97,.35)}
+  .dlg-body{padding:18px 18px 16px;overflow:auto;max-height:92vh}
+  .dlg-body h2{font-size:1.1rem;margin-bottom:2px}
+  .dlg-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+  .btn-plum{background:var(--plum);color:#fff}
   #dash[hidden]{display:none}
 
   /* แดชบอร์ด */
@@ -315,6 +335,15 @@
   <button class="btn-soft" onclick="restoreDraft()">กู้คืนข้อมูล</button>
   <button class="btn-soft" onclick="discardDraft()">เริ่มใหม่</button>
 </div>
+
+<section class="sess no-print" id="sessBar" hidden aria-label="ผู้ป่วยที่กำลังฟอก">
+  <div class="sess-head">
+    <h2>ผู้ป่วยที่กำลังฟอก (ในเครื่องนี้)</h2>
+    <button class="btn-soft" onclick="newPatient()">＋ ผู้ป่วยรายใหม่</button>
+  </div>
+  <div class="sess-list" id="sessList"></div>
+  <p class="hint" style="margin:4px 0 0">แตะเพื่อสลับผู้ป่วย ตารางติดตามและผลการฟอกของแต่ละคนเก็บแยกไว้ กลับมากรอก UF ที่แพทย์สั่งและที่ดึงได้จริงตอนฟอกเสร็จได้</p>
+</section>
 
 <div class="layout" id="calcView" role="tabpanel" aria-labelledby="tabCalc">
 <main>
@@ -621,6 +650,12 @@
     </div>
 
     <div class="card wide">
+      <h3>รอสรุปผลการฟอก</h3>
+      <p class="sub2">แผนใน 3 วันล่าสุดที่ยังไม่ได้กรอก UF ที่แพทย์สั่งและที่ดึงได้จริง กรอกจากเครื่องไหนก็ได้</p>
+      <div class="watch" id="pending"></div>
+    </div>
+
+    <div class="card wide">
       <h3>ความแม่นยำของระดับความเสี่ยง</h3>
       <p class="sub2" id="accSub">เทียบระดับความเสี่ยงที่แอปประเมิน กับการเกิดความดันต่ำระหว่างฟอกจริง (จากการฟอกที่บันทึกผลแล้ว)</p>
       <div id="accBox"></div>
@@ -650,6 +685,45 @@
   </div>
   <p class="hint" id="dashPending" style="margin-top:12px"></p>
 </section>
+
+<dialog class="dlg" id="oxDlg" aria-labelledby="dlgTitle">
+  <form class="dlg-body" method="dialog" oninput="updateDlg()" onchange="updateDlg()" onsubmit="return submitDlg(event)">
+    <h2 id="dlgTitle">สรุปผลการฟอก</h2>
+    <p class="hint" style="margin-top:0" id="dlgSub"></p>
+    <div class="grid key">
+      <label class="f"><span><b>UF ที่แพทย์สั่ง (มล.)</b></span><input type="number" id="dOrd" inputmode="numeric"></label>
+      <label class="f"><span><b>UF ที่ดึงได้จริง (มล.)</b></span><input type="number" id="dAch" inputmode="numeric" required></label>
+      <label class="f"><span>ระยะเวลาฟอกจริง (ชม.)</span><input type="number" id="dDur" step="0.25" inputmode="decimal"></label>
+      <label class="f"><span>SBP ก่อนฟอก</span><input type="number" id="dPre" inputmode="numeric"></label>
+      <label class="f"><span>SBP ต่ำสุดระหว่างฟอก</span><input type="number" id="dMinSbp" inputmode="numeric"></label>
+      <label class="f"><span>MAP ต่ำสุดระหว่างฟอก</span><input type="number" id="dMinMap" inputmode="numeric"></label>
+      <label class="f"><span>สารน้ำที่ให้แก้ความดันต่ำ (มล.)</span><input type="number" id="dFluid" inputmode="numeric"></label>
+    </div>
+    <div class="sub">การจัดการระหว่างฟอก</div>
+    <div class="checks">
+      <label class="chk"><input type="checkbox" class="d-int" data-label="ลดอัตรา UF">ลดอัตรา UF</label>
+      <label class="chk"><input type="checkbox" class="d-int" data-label="หยุด UF ชั่วคราว">หยุด UF ชั่วคราว</label>
+      <label class="chk"><input type="checkbox" class="d-int" data-label="ให้ NSS/สารน้ำ">ให้ NSS / สารน้ำ</label>
+      <label class="chk"><input type="checkbox" class="d-int" data-label="เริ่ม/เพิ่มยากระตุ้นความดัน">เริ่มหรือเพิ่มยากระตุ้นความดัน</label>
+      <label class="chk"><input type="checkbox" class="d-int" data-label="จัดท่าศีรษะต่ำ">จัดท่าศีรษะต่ำ / ยกขา</label>
+      <label class="chk"><input type="checkbox" class="d-int" id="dStop" data-label="ยุติการฟอกก่อนกำหนด">ยุติการฟอกก่อนกำหนด</label>
+    </div>
+    <div class="sub">อาการ</div>
+    <div class="checks">
+      <label class="chk"><input type="checkbox" class="d-sx" data-label="ตะคริว">ตะคริว</label>
+      <label class="chk"><input type="checkbox" class="d-sx" data-label="คลื่นไส้/อาเจียน">คลื่นไส้ / อาเจียน</label>
+      <label class="chk"><input type="checkbox" class="d-sx" data-label="ความรู้สึกตัวลดลง/เจ็บหน้าอก">ความรู้สึกตัวลดลง / เจ็บหน้าอก</label>
+      <label class="chk"><input type="checkbox" class="d-sx" data-label="หัวใจเต้นผิดจังหวะใหม่">หัวใจเต้นผิดจังหวะใหม่</label>
+    </div>
+    <label class="f" style="margin-top:10px"><span>หมายเหตุ</span><input type="text" id="dNote"></label>
+    <div class="derived" id="dDerived"></div>
+    <div class="toast" id="dMsg" role="alert"></div>
+    <div class="dlg-actions">
+      <button class="btn-soft" type="button" onclick="$('oxDlg').close()">ยกเลิก</button>
+      <button class="btn-plum" type="submit">บันทึกผลการฟอก</button>
+    </div>
+  </form>
+</dialog>
 
 <footer class="foot">
   โปรแกรมคำนวณ UF สำหรับผู้ป่วยฟอกเลือดด้วยเครื่องไตเทียม<br>ผู้ดูแลระบบ <b>นางวรัญญู แสงก่ำ</b>
@@ -1006,6 +1080,17 @@ function saveMon() {
 }
 
 /* ===== ผลการฟอก (ข้อมูลวิจัย) ===== */
+/* นิยามความดันต่ำระหว่างฟอก: เข้าเกณฑ์ข้อใดข้อหนึ่ง (และต้องมีการจัดการ จึงนับเป็น IDH) */
+function idhEval(pre, minSbp, minMap) {
+  const D = CFG.idhDef;
+  const maxDrop = pre > 0 && isFinite(minSbp) ? pre - minSbp : NaN;
+  const hypoWhy = [];
+  if (minMap < D.map) hypoWhy.push(`MAP ต่ำสุด ${fmt(minMap)} < ${D.map}`);
+  if (minSbp < D.sbp) hypoWhy.push(`SBP ต่ำสุด ${fmt(minSbp)} < ${D.sbp}`);
+  if (maxDrop >= D.drop) hypoWhy.push(`SBP ลดลง ${fmt(maxDrop)} ≥ ${D.drop}`);
+  return { maxDrop, hypoWhy };
+}
+
 function outcomeData() {
   const pre = R ? R.sbp : NaN;
   let minSbp = NaN, minMap = NaN, maxUf = NaN;
@@ -1015,12 +1100,7 @@ function outcomeData() {
     if (sbp > 0 && dbp > 0) { const m = (sbp + 2 * dbp) / 3; minMap = isFinite(minMap) ? Math.min(minMap, m) : m; }
     if (uf >= 0) maxUf = isFinite(maxUf) ? Math.max(maxUf, uf) : uf;
   });
-  const D = CFG.idhDef;
-  const maxDrop = pre > 0 && isFinite(minSbp) ? pre - minSbp : NaN;
-  const hypoWhy = [];
-  if (minMap < D.map) hypoWhy.push(`MAP ต่ำสุด ${fmt(minMap)} < ${D.map}`);
-  if (minSbp < D.sbp) hypoWhy.push(`SBP ต่ำสุด ${fmt(minSbp)} < ${D.sbp}`);
-  if (maxDrop >= D.drop) hypoWhy.push(`SBP ลดลง ${fmt(maxDrop)} ≥ ${D.drop}`);
+  const { maxDrop, hypoWhy } = idhEval(pre, minSbp, minMap);
   const interventions = [...document.querySelectorAll('.ox-int:checked')].map(el => el.dataset.label);
   const symptoms = [...document.querySelectorAll('.ox-sx:checked')].map(el => el.dataset.label);
   const n = id => (val(id) === '' ? '' : num(id));
@@ -1049,6 +1129,7 @@ function saveOutcome() {
   const o = outcomeData(); delete o.maxUf; delete o.hypoWhy;
   Object.assign(o, { outcomeId: 'O-' + savedPlanId, planId: savedPlanId, hn: val('hn'), hdDate: val('hdDate'), scoreVersion: CFG.version });
   enqueue('outcome', o, `ผลการฟอก ${o.idh ? '(มีความดันต่ำ)' : ''}`.trim());
+  markSessionDone(savedPlanId);
   saveDraftSoon();
   $('oxToast').textContent = 'บันทึกผลการฟอกในเครื่องแล้ว (แก้แล้วกดบันทึกซ้ำได้ ระบบจะเขียนทับของเดิม)' + syncHint();
 }
@@ -1070,12 +1151,14 @@ function savePlanClick() {
     $('hn').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('hn').focus(); return;
   }
   const p = { ...R }; delete p.tierObj; delete p.plan;
-  p.planId = 'UF-' + new Date().toISOString().slice(2, 19).replace(/\D/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  const isEdit = !!savedPlanId;
+  p.planId = savedPlanId || ('UF-' + new Date().toISOString().slice(2, 19).replace(/\D/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase());
   p.clientSavedAt = new Date().toLocaleString('th-TH');
   savedPlanId = p.planId;
-  enqueue('plan', p, `แผน UF ${fmt(p.final)} มล.`);
+  enqueue('plan', p, `${isEdit ? 'แก้ไขแผน' : 'แผน'} UF ${fmt(p.final)} มล.`);
+  upsertSession();
   saveDraftSoon();
-  $('planToast').textContent = 'บันทึกในเครื่องแล้ว รหัส ' + p.planId + syncHint();
+  $('planToast').textContent = (isEdit ? 'แก้ไขแผนเดิมแล้ว รหัส ' : 'บันทึกในเครื่องแล้ว รหัส ') + p.planId + syncHint();
 }
 
 function loadHistory() {
@@ -1161,6 +1244,7 @@ function flushQueue(manual) {
       store.set(KEY_ITEMS, items);
       lastSyncError = (res.failed && res.failed.length) ? res.failed[0].msg : '';
       renderLocal(); updateNet();
+      if (done.size && !$('dash').hidden) setTimeout(loadDash, 300);
       if (done.size) {
         ['planToast', 'monToast', 'oxToast'].forEach(id => { if (/กำลังส่ง|จะส่ง|ไม่สำเร็จ/.test($(id).textContent)) $(id).textContent = $(id).textContent.replace(/ (กำลังส่งขึ้น Sheet…|จะส่งขึ้น Sheet เมื่อกลับมาออนไลน์|ยังส่งขึ้น Sheet ไม่สำเร็จ.*)$/, ' และส่งขึ้น Sheet แล้ว'); });
       }
@@ -1262,8 +1346,101 @@ function clearDevice() {
     ? `ยังมี ${n} รายการที่ยังไม่ได้ส่งขึ้น Sheet ถ้าลบตอนนี้ข้อมูลเหล่านี้จะหายไป\nยืนยันลบข้อมูลผู้ป่วยทั้งหมดในเครื่องนี้?`
     : 'ลบข้อมูลผู้ป่วยทั้งหมดที่เก็บในเครื่องนี้ (รวมแบบฟอร์มที่กรอกค้างไว้)?';
   if (!confirm(msg)) return;
-  store.del(KEY_ITEMS); store.del(KEY_DRAFT);
+  store.del(KEY_ITEMS); store.del(KEY_DRAFT); store.del(KEY_SESS); renderSessions();
   renderLocal(); updateNet();
+}
+
+/* ----- ผู้ป่วยที่กำลังฟอก (หลายคนพร้อมกันในเครื่องเดียว) ----- */
+const KEY_SESS = 'ufp.sessions';
+const getSess = () => store.get(KEY_SESS, {});
+const hasFormData = () => !!(val('hn') || val('refWeight') || val('sbp') || monRowsData().some(r => r.sbp || r.uf));
+
+function upsertSession() {
+  if (!savedPlanId) return;
+  const all = getSess(), s = all[savedPlanId] || { planId: savedPlanId, startedAt: Date.now(), status: 'open' };
+  Object.assign(s, { hn: val('hn'), name: val('pname'), bed: val('bed'), final: R ? R.final : s.final, tier: R ? R.tierObj.name : s.tier,
+    fields: collectRaw(), mon: monRowsData(), at: Date.now() });
+  all[savedPlanId] = s; store.set(KEY_SESS, all); renderSessions();
+}
+function snapshotCurrent() { if (savedPlanId && getSess()[savedPlanId]) upsertSession(); }
+function markSessionDone(id) {
+  const all = getSess(); if (!all[id]) return;
+  all[id].status = 'done'; all[id].doneAt = Date.now(); store.set(KEY_SESS, all);
+  if (id === savedPlanId) upsertSession(); else renderSessions();
+}
+
+function renderSessions() {
+  const all = getSess(), now = Date.now();
+  let changed = false;
+  Object.values(all).forEach(s => {   // ล้างรายการเก่า: สรุปแล้วเกิน 24 ชม. หรือค้างเกิน 7 วัน
+    if ((s.status === 'done' && now - (s.doneAt || 0) > 864e5) || now - (s.startedAt || 0) > 7 * 864e5) { delete all[s.planId]; changed = true; }
+  });
+  if (changed) store.set(KEY_SESS, all);
+  const list = Object.values(all).sort((a, b) => (a.status === b.status ? b.startedAt - a.startedAt : a.status === 'open' ? -1 : 1));
+  $('sessBar').hidden = !list.length;
+  $('sessList').innerHTML = list.map(s => {
+    const t = new Date(s.startedAt), hm = `${pad2(t.getHours())}:${pad2(t.getMinutes())}`;
+    return `<button class="sess-item" data-id="${esc(s.planId)}" aria-current="${s.planId === savedPlanId}" onclick="openSession(this.dataset.id)">
+      <b>HN ${esc(s.hn)}</b><small>${s.bed ? 'เตียง ' + esc(s.bed) + ' · ' : ''}เริ่ม ${hm}</small>
+      <small>UF goal ${fmt(s.final)} มล.</small>
+      <span class="st ${s.status}">${s.status === 'done' ? 'สรุปผลแล้ว ✓' : 'รอสรุปผล'}</span>
+      <span class="sess-x" role="button" tabindex="0" aria-label="นำออกจากรายการ" onclick="event.stopPropagation();removeSession('${esc(s.planId)}')">×</span>
+    </button>`;
+  }).join('');
+}
+
+function removeSession(id) {
+  const all = getSess(), s = all[id]; if (!s) return;
+  if (s.status === 'open' && !confirm(`HN ${s.hn} ยังไม่ได้สรุปผลการฟอก นำออกจากรายการในเครื่องนี้หรือไม่?\n(แผนใน Sheet ยังอยู่ และกรอกผลภายหลังได้จากแดชบอร์ด)`)) return;
+  delete all[id]; store.set(KEY_SESS, all);
+  if (id === savedPlanId) savedPlanId = '';
+  renderSessions();
+}
+
+function loadFields(fields, mon, planId) {
+  restoring = true;
+  clearForm();
+  Object.entries(fields || {}).forEach(([id, v]) => {
+    const el = $(id); if (!el) return;
+    if (el.type === 'checkbox') el.checked = !!v; else el.value = v;
+  });
+  savedPlanId = planId || '';
+  document.querySelector('#monTbl tbody').innerHTML = '';
+  (mon && mon.length ? mon : [{ min: 0 }]).forEach(r => addMonRow(r));
+  restoring = false;
+  ['planToast', 'monToast', 'oxToast'].forEach(id => { $(id).textContent = ''; });
+  compute(); updateMoreCounts(); renderSessions();
+}
+
+function clearForm() {
+  document.querySelectorAll('main input, main select').forEach(el => {
+    if (el.type === 'checkbox') el.checked = el.defaultChecked;
+    else if (el.tagName === 'SELECT') { const d = [...el.options].findIndex(o => o.defaultSelected); el.selectedIndex = d < 0 ? 0 : d; }
+    else el.value = el.defaultValue;
+    el.disabled = false;
+  });
+  $('hdDate').value = new Date().toISOString().slice(0, 10);
+  document.querySelectorAll('main details.more').forEach(d => { d.open = false; });
+  document.querySelector('#monTbl tbody').innerHTML = '';
+}
+
+function openSession(id) {
+  if (id === savedPlanId) { $('outcomeBox').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  const s = getSess()[id]; if (!s) return;
+  if (!savedPlanId && hasFormData() && !confirm('ผู้ป่วยในแบบฟอร์มตอนนี้ยังไม่ได้กด "บันทึกแผน" ถ้าสลับ ข้อมูลที่กรอกไว้จะหายไป ต้องการสลับหรือไม่?')) return;
+  clearTimeout(draftTimer); snapshotCurrent();
+  loadFields(s.fields, s.mon, id);
+  store.set(KEY_DRAFT, { at: Date.now(), fields: collectRaw(), mon: monRowsData(), planId: savedPlanId });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function newPatient() {
+  if (!savedPlanId && hasFormData() && !confirm('ผู้ป่วยในแบบฟอร์มตอนนี้ยังไม่ได้กด "บันทึกแผน" ถ้าเริ่มรายใหม่ ข้อมูลที่กรอกไว้จะหายไป ต้องการเริ่มใหม่หรือไม่?')) return;
+  clearTimeout(draftTimer); snapshotCurrent();
+  store.del(KEY_DRAFT);
+  loadFields({}, [], '');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(() => $('hn').focus(), 300);
 }
 
 /* ----- แบบฟอร์มที่กรอกค้างไว้ ----- */
@@ -1273,11 +1450,16 @@ function saveDraftSoon() {
   clearTimeout(draftTimer);
   draftTimer = setTimeout(() => {
     store.set(KEY_DRAFT, { at: Date.now(), fields: collectRaw(), mon: monRowsData(), planId: savedPlanId });
+    snapshotCurrent();
   }, 600);
 }
 
 function checkDraft() {
   const d = store.get(KEY_DRAFT, null);
+  // ผู้ป่วยที่บันทึกแผนแล้ว: เปิดคนล่าสุดให้เลยโดยไม่ต้องถาม
+  const sessions = getSess();
+  const lastId = d && d.planId && sessions[d.planId] ? d.planId : '';
+  if (lastId) { loadFields(sessions[lastId].fields, sessions[lastId].mon, lastId); return; }
   if (!d || !d.fields) return;
   const hasData = d.fields.hn || d.fields.refWeight || d.fields.sbp || (d.mon || []).some(r => r.sbp || r.uf);
   if (!hasData || Date.now() - d.at > 48 * 3600 * 1000) { store.del(KEY_DRAFT); return; }
@@ -1288,18 +1470,8 @@ function checkDraft() {
 function restoreDraft() {
   const d = store.get(KEY_DRAFT, null);
   if (!d) return;
-  restoring = true;
-  Object.entries(d.fields).forEach(([id, v]) => {
-    const el = $(id); if (!el) return;
-    if (el.type === 'checkbox') el.checked = !!v; else el.value = v;
-  });
-  savedPlanId = d.planId || '';
-  document.querySelector('#monTbl tbody').innerHTML = '';
-  (d.mon && d.mon.length ? d.mon : [{ min: 0 }]).forEach(r => addMonRow(r));
-  restoring = false;
+  loadFields(d.fields, d.mon, d.planId);
   $('draftBar').classList.remove('show');
-  compute();
-  updateMoreCounts();
 }
 
 function discardDraft() {
@@ -1307,11 +1479,7 @@ function discardDraft() {
   $('draftBar').classList.remove('show');
 }
 
-function resetForm() {
-  if (!confirm('ล้างข้อมูลในแบบฟอร์มเพื่อเริ่มผู้ป่วยรายใหม่?\n(ข้อมูลที่บันทึกแล้วยังอยู่ในเครื่องและใน Sheet)')) return;
-  store.del(KEY_DRAFT);
-  location.reload();
-}
+function resetForm() { newPatient(); }
 
 /* ===== แดชบอร์ด ===== */
 const KEY_DASH = 'ufp.dash';
@@ -1435,8 +1603,69 @@ function renderDash(plans) {
       <td class="num">${p.remaining > 0 ? fmt(p.remaining) : '–'}</td><td class="num">${p.mon && p.mon.alerts ? fmt(p.mon.alerts) : '–'}</td><td>${esc(p.rec)}</td></tr>`).join('')}
     </tbody></table>${n > 40 ? `<p class="hint">แสดง 40 จาก ${fmt(n)} รายการ</p>` : ''}` : '<p class="empty">ยังไม่มีข้อมูลการฟอกในช่วงนี้</p>';
 
+  renderPending(plans);
   renderAccuracy(plans);
   if (trendHn) showTrend(trendHn, true);
+}
+
+function renderPending(plans) {
+  const cutoff = Date.now() - 3 * 864e5, local = getSess();
+  const list = plans.filter(p => !p.o && p.final !== null && (parseYmd(sessDate(p)) || new Date(0)).getTime() >= cutoff - 864e5)
+    .filter(p => !(local[p.id] && local[p.id].status === 'done'));
+  $('pending').innerHTML = list.length ? list.map(p => `
+    <div class="w-item"><div class="w-main">
+      <div class="w-hn">HN ${esc(p.hn)}${p.name ? ' · ' + esc(p.name) : ''}</div>
+      <div class="w-meta">${p.bed ? 'เตียง ' + esc(p.bed) + ' · ' : ''}${esc(thDate(sessDate(p)))} · UF goal ${fmt(p.final)} มล. · บันทึกโดย ${esc(p.rec || '–')}</div>
+    </div><button class="btn-soft" data-id="${esc(p.id)}" onclick="openOutcomeFor(this.dataset.id)">${local[p.id] ? 'เปิดในหน้าคำนวณ' : 'บันทึกผล'}</button></div>`).join('')
+    : '<p class="empty">ไม่มีแผนที่รอสรุปผล</p>';
+}
+
+let dlgPlan = null;
+function openOutcomeFor(id) {
+  if (getSess()[id]) { showTab('calc'); openSession(id); setTimeout(() => $('outcomeBox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 400); return; }
+  const p = (dashData || []).find(x => x.id === id); if (!p) return;
+  dlgPlan = p;
+  const f = $('oxDlg').querySelector('form'); f.reset();
+  $('dlgSub').textContent = `HN ${p.hn}${p.bed ? ' · เตียง ' + p.bed : ''} · ${thDate(sessDate(p))} · UF goal จากแอป ${fmt(p.final)} มล.`;
+  $('dOrd').placeholder = 'แอปแนะนำ ' + fmt(p.final);
+  if (p.sbp) $('dPre').value = p.sbp;
+  if (p.mon && p.mon.minSbp) $('dMinSbp').value = p.mon.minSbp;
+  if (p.mon && p.mon.minMap) $('dMinMap').value = p.mon.minMap;
+  if (p.mon && p.mon.ufDone !== null) $('dAch').placeholder = 'จากตารางติดตาม ' + fmt(p.mon.ufDone);
+  $('dMsg').textContent = '';
+  updateDlg();
+  $('oxDlg').showModal();
+}
+
+function dlgData() {
+  const n = id => (val(id) === '' ? '' : num(id));
+  const pre = num('dPre'), minSbp = num('dMinSbp'), minMap = num('dMinMap');
+  const { maxDrop, hypoWhy } = idhEval(pre, minSbp, minMap);
+  const interventions = [...document.querySelectorAll('.d-int:checked')].map(el => el.dataset.label);
+  return { hypo: hypoWhy.length > 0, hypoWhy, interventions, anyIntervention: interventions.length > 0, idh: hypoWhy.length > 0 && interventions.length > 0,
+    symptoms: [...document.querySelectorAll('.d-sx:checked')].map(el => el.dataset.label),
+    preSbp: n('dPre'), minSbp: n('dMinSbp'), minMap: n('dMinMap'), maxDrop: isFinite(maxDrop) ? maxDrop : '',
+    ufOrdered: n('dOrd'), ufAchieved: n('dAch'), durActual: n('dDur'), fluidMl: n('dFluid'), stopEarly: chk('dStop'), note: val('dNote') };
+}
+
+function updateDlg() {
+  const o = dlgData();
+  $('dDerived').innerHTML = `<span>ความดันต่ำระหว่างฟอกตามนิยาม: <b style="color:${o.idh ? 'var(--risk)' : 'var(--ok)'}">${o.idh ? 'ใช่' : 'ไม่ใช่'}</b>
+    ${o.hypo && !o.anyIntervention ? '(เข้าเกณฑ์ความดันต่ำ แต่ยังไม่ได้ติ๊กการจัดการ)' : o.hypoWhy.length ? '(' + o.hypoWhy.join(', ') + ')' : ''}</span>`;
+}
+
+function submitDlg(ev) {
+  ev.preventDefault();
+  if (!dlgPlan) return false;
+  if (val('dAch') === '') { $('dMsg').textContent = 'กรุณากรอก UF ที่ดึงได้จริง'; $('dAch').focus(); return false; }
+  const o = dlgData(); delete o.hypoWhy;
+  Object.assign(o, { outcomeId: 'O-' + dlgPlan.id, planId: dlgPlan.id, hn: dlgPlan.hn, hdDate: sessDate(dlgPlan), scoreVersion: CFG.version });
+  enqueue('outcome', o, `ผลการฟอก HN ${dlgPlan.hn}`);
+  dlgPlan.o = { idh: o.idh, ach: o.ufAchieved, ord: o.ufOrdered };   // แสดงผลทันทีโดยไม่ต้องรอโหลดใหม่
+  $('oxDlg').close();
+  $('dashNote').textContent = `บันทึกผลการฟอก HN ${o.hn} แล้ว` + syncHint();
+  renderDash(dashData);
+  return false;
 }
 
 /* AUC แบบ Mann–Whitney: โอกาสที่ครั้งที่เกิดความดันต่ำได้คะแนนสูงกว่าครั้งที่ไม่เกิด */
@@ -1632,11 +1861,11 @@ window.addEventListener('resize', () => { clearTimeout(dashResize); dashResize =
 
 /* ===== เริ่มต้น ===== */
 document.addEventListener('input', e => {
-  if (e.target.closest('#gate')) return;
+  if (e.target.closest('#gate, #oxDlg')) return;
   if (e.target.closest('#monTbl')) evaluateMon(); else compute();
   saveDraftSoon();
 });
-document.addEventListener('change', e => { if (e.target.closest('#gate')) return; if (!e.target.closest('#monTbl')) compute(); saveDraftSoon(); });
+document.addEventListener('change', e => { if (e.target.closest('#gate, #oxDlg')) return; if (!e.target.closest('#monTbl')) compute(); saveDraftSoon(); });
 window.addEventListener('online', () => { updateNet(); flushQueue(); });
 window.addEventListener('offline', updateNet);
 
@@ -1663,6 +1892,7 @@ compute();
 addMonRow({ min: 0 });
 restoring = false;
 checkDraft();
+renderSessions();
 renderLocal();
 initGate();
 if (location.hash === '#dash') showTab('dash');
